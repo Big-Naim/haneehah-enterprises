@@ -269,7 +269,7 @@ async function addInventoryProduct(event) {
     return sizes.flatMap((size) => variants.map((variant) => ({ label: `${variant} / ${size}`, attributes: { variant, size }, stock, available })));
   })();
   const products = getProducts();
-  const product = { id: genId(), name, category, price: 0, description: "", image: "assets/brand-flyer.jpg", images: [], sizes, variants, variant_inventory: combinations, stock: combinations.length ? variantInventoryTotal(combinations) : stock, available };
+  const product = { id: genId(), name, category, price: 0, description: "", image: "https://haneehah-enterprises.vercel.app/assets/brand-flyer.jpg", images: [], sizes, variants, variant_inventory: combinations, stock: combinations.length ? variantInventoryTotal(combinations) : stock, available };
   product.available = combinations.length ? combinations.some((item) => item.stock > 0 && item.available !== false) : stock > 0 && available;
   const button = document.querySelector("#inventory-add-form button[type=submit]");
   button.disabled = true;
@@ -507,7 +507,7 @@ async function initDashboard() {
       } finally {
         sessionStorage.removeItem("hh_admin_auth");
         Object.keys(localStorage).filter((key) => key.startsWith("sb-")).forEach((key) => localStorage.removeItem(key));
-        window.location.replace("admin.html");
+        window.location.replace("index.html");
       }
     }));
   }
@@ -575,7 +575,7 @@ async function initDashboard() {
     const existing = id ? products.find((p) => p.id === id) : null;
     const productId = id || genId();
     const saveButton = document.getElementById("save-btn");
-    let image = existing ? existing.image : "assets/brand-flyer.jpg";
+    let image = existing ? existing.image : "https://haneehah-enterprises.vercel.app/assets/brand-flyer.jpg";
     let images = existing && Array.isArray(existing.images) ? existing.images : [];
 
     const data = {
@@ -607,7 +607,7 @@ async function initDashboard() {
       } else if (existing) {
         data.image = image;
       } else {
-        data.image = "assets/brand-flyer.jpg";
+        data.image = "https://haneehah-enterprises.vercel.app/assets/brand-flyer.jpg";
       }
       if (existing) {
         oldImage = existing.image;
