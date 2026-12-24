@@ -10,11 +10,13 @@ alter table public.products enable row level security;
 alter table public.homepage_images enable row level security;
 
 -- Public read policies for tables
+drop policy if exists "Anyone can view products" on public.products;
 drop policy if exists "Public can read products" on public.products;
 create policy "Public can read products"
 on public.products for select to anon, authenticated
 using (true);
 
+drop policy if exists "Anyone can view homepage images" on public.homepage_images;
 drop policy if exists "Public can read homepage images" on public.homepage_images;
 create policy "Public can read homepage images"
 on public.homepage_images for select to anon, authenticated
@@ -54,40 +56,40 @@ create index if not exists idx_products_created_at
 on public.products (created_at);
 
 -- Owner policies for products table
--- Replace this email with the same owner email in supabase-config.js.
+-- Owner authorization is tied to the dedicated Supabase Auth user UUID.
 drop policy if exists "Owner can insert products" on public.products;
 create policy "Owner can insert products"
 on public.products for insert to authenticated
-with check ((select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com');
+with check ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid);
 
 drop policy if exists "Owner can update products" on public.products;
 create policy "Owner can update products"
 on public.products for update to authenticated
-using ((select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com')
-with check ((select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com');
+using ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid)
+with check ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid);
 
 drop policy if exists "Owner can delete products" on public.products;
 create policy "Owner can delete products"
 on public.products for delete to authenticated
-using ((select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com');
+using ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid);
 
 -- Owner policies for homepage_images table
--- Replace this email with the same owner email in supabase-config.js.
+-- Owner authorization is tied to the dedicated Supabase Auth user UUID.
 drop policy if exists "Owner can insert homepage images" on public.homepage_images;
 create policy "Owner can insert homepage images"
 on public.homepage_images for insert to authenticated
-with check ((select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com');
+with check ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid);
 
 drop policy if exists "Owner can update homepage images" on public.homepage_images;
 create policy "Owner can update homepage images"
 on public.homepage_images for update to authenticated
-using ((select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com')
-with check ((select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com');
+using ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid)
+with check ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid);
 
 drop policy if exists "Owner can delete homepage images" on public.homepage_images;
 create policy "Owner can delete homepage images"
 on public.homepage_images for delete to authenticated
-using ((select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com');
+using ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid);
 
 -- Ensure public storage buckets exist
 insert into storage.buckets (id, name, public)
@@ -109,7 +111,7 @@ create policy "Owner can upload product images"
 on storage.objects for insert to authenticated
 with check (
   bucket_id = 'product-images'
-  and (select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com'
+  and (select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid
 );
 
 drop policy if exists "Owner can replace product images" on storage.objects;
@@ -117,11 +119,13 @@ create policy "Owner can replace product images"
 on storage.objects for update to authenticated
 using (
   bucket_id = 'product-images'
-  and (select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com'
+  and owner = (select auth.uid())
+  and (select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid
 )
 with check (
   bucket_id = 'product-images'
-  and (select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com'
+  and owner = (select auth.uid())
+  and (select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid
 );
 
 drop policy if exists "Owner can delete product images" on storage.objects;
@@ -129,7 +133,8 @@ create policy "Owner can delete product images"
 on storage.objects for delete to authenticated
 using (
   bucket_id = 'product-images'
-  and (select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com'
+  and owner = (select auth.uid())
+  and (select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid
 );
 
 -- Storage policies for homepage-images bucket
@@ -143,7 +148,7 @@ create policy "Owner can upload homepage images"
 on storage.objects for insert to authenticated
 with check (
   bucket_id = 'homepage-images'
-  and (select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com'
+  and (select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid
 );
 
 drop policy if exists "Owner can replace homepage images" on storage.objects;
@@ -151,11 +156,13 @@ create policy "Owner can replace homepage images"
 on storage.objects for update to authenticated
 using (
   bucket_id = 'homepage-images'
-  and (select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com'
+  and owner = (select auth.uid())
+  and (select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid
 )
 with check (
   bucket_id = 'homepage-images'
-  and (select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com'
+  and owner = (select auth.uid())
+  and (select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid
 );
 
 drop policy if exists "Owner can delete homepage images" on storage.objects;
@@ -163,5 +170,6 @@ create policy "Owner can delete homepage images"
 on storage.objects for delete to authenticated
 using (
   bucket_id = 'homepage-images'
-  and (select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com'
+  and owner = (select auth.uid())
+  and (select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid
 );
