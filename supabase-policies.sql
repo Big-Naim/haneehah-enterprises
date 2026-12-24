@@ -53,39 +53,41 @@ end $$;
 create index if not exists idx_products_created_at
 on public.products (created_at);
 
--- Authenticated owner policies for products table
+-- Owner policies for products table
+-- Replace this email with the same owner email in supabase-config.js.
 drop policy if exists "Owner can insert products" on public.products;
 create policy "Owner can insert products"
 on public.products for insert to authenticated
-with check (true);
+with check ((select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com');
 
 drop policy if exists "Owner can update products" on public.products;
 create policy "Owner can update products"
 on public.products for update to authenticated
-using (true)
-with check (true);
+using ((select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com')
+with check ((select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com');
 
 drop policy if exists "Owner can delete products" on public.products;
 create policy "Owner can delete products"
 on public.products for delete to authenticated
-using (true);
+using ((select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com');
 
--- Authenticated owner policies for homepage_images table
+-- Owner policies for homepage_images table
+-- Replace this email with the same owner email in supabase-config.js.
 drop policy if exists "Owner can insert homepage images" on public.homepage_images;
 create policy "Owner can insert homepage images"
 on public.homepage_images for insert to authenticated
-with check (true);
+with check ((select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com');
 
 drop policy if exists "Owner can update homepage images" on public.homepage_images;
 create policy "Owner can update homepage images"
 on public.homepage_images for update to authenticated
-using (true)
-with check (true);
+using ((select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com')
+with check ((select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com');
 
 drop policy if exists "Owner can delete homepage images" on public.homepage_images;
 create policy "Owner can delete homepage images"
 on public.homepage_images for delete to authenticated
-using (true);
+using ((select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com');
 
 -- Ensure public storage buckets exist
 insert into storage.buckets (id, name, public)
@@ -105,18 +107,30 @@ using (bucket_id = 'product-images');
 drop policy if exists "Owner can upload product images" on storage.objects;
 create policy "Owner can upload product images"
 on storage.objects for insert to authenticated
-with check (bucket_id = 'product-images');
+with check (
+  bucket_id = 'product-images'
+  and (select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com'
+);
 
 drop policy if exists "Owner can replace product images" on storage.objects;
 create policy "Owner can replace product images"
 on storage.objects for update to authenticated
-using (bucket_id = 'product-images')
-with check (bucket_id = 'product-images');
+using (
+  bucket_id = 'product-images'
+  and (select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com'
+)
+with check (
+  bucket_id = 'product-images'
+  and (select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com'
+);
 
 drop policy if exists "Owner can delete product images" on storage.objects;
 create policy "Owner can delete product images"
 on storage.objects for delete to authenticated
-using (bucket_id = 'product-images');
+using (
+  bucket_id = 'product-images'
+  and (select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com'
+);
 
 -- Storage policies for homepage-images bucket
 drop policy if exists "Customers can read homepage images" on storage.objects;
@@ -127,15 +141,27 @@ using (bucket_id = 'homepage-images');
 drop policy if exists "Owner can upload homepage images" on storage.objects;
 create policy "Owner can upload homepage images"
 on storage.objects for insert to authenticated
-with check (bucket_id = 'homepage-images');
+with check (
+  bucket_id = 'homepage-images'
+  and (select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com'
+);
 
 drop policy if exists "Owner can replace homepage images" on storage.objects;
 create policy "Owner can replace homepage images"
 on storage.objects for update to authenticated
-using (bucket_id = 'homepage-images')
-with check (bucket_id = 'homepage-images');
+using (
+  bucket_id = 'homepage-images'
+  and (select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com'
+)
+with check (
+  bucket_id = 'homepage-images'
+  and (select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com'
+);
 
 drop policy if exists "Owner can delete homepage images" on storage.objects;
 create policy "Owner can delete homepage images"
 on storage.objects for delete to authenticated
-using (bucket_id = 'homepage-images');
+using (
+  bucket_id = 'homepage-images'
+  and (select auth.jwt() ->> 'email') = 'balogunnaim@gmail.com'
+);
