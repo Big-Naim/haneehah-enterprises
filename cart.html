@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Review your cart and confirm your order via WhatsApp — Haneehah Enterprises.">
+  <meta property="og:title" content="Your Cart | Haneehah Enterprises">
+  <meta property="og:description" content="Review your Haneehah Enterprises order and confirm it through WhatsApp.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/haneehah-logo-transparent.png">
+  <title>Cart | Haneehah Enterprises</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="index.html" aria-label="Haneehah Enterprises home">
+      <img class="logo-image" src="assets/haneehah-logo-transparent.png" alt="Haneehah Enterprises logo">
+      <span class="logo-name">HANEEHAH <small>ENTERPRISES</small></span>
+    </a>
+
+    <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="wishlist.html">Favourites</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="cart.html" class="nav-cart" aria-current="page">Cart <span data-cart-count>0</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="section cart-section">
+      <div class="section-heading">
+        <p class="eyebrow">YOUR ORDER</p>
+        <h2>Cart</h2>
+        <p>Review your items, then confirm your order on WhatsApp.</p>
+      </div>
+
+      <div id="cart-items" class="cart-list"></div>
+      <p class="empty-state" id="cart-empty" hidden>Your cart is empty. <a href="shop.html">Browse the shop</a>.</p>
+      <button type="button" class="btn btn-outline clear-cart" id="clear-cart" hidden>Clear Cart</button>
+
+      <div class="cart-summary" id="cart-summary" hidden>
+        <div class="cart-total-row">
+          <span>Estimated Total</span>
+          <strong id="cart-total">₦0</strong>
+        </div>
+
+        <p class="cart-validation" id="cart-validation" role="alert" hidden></p>
+        <form id="checkout-form" class="checkout-form">
+          <label for="customer-name">
+            Your Name
+            <input type="text" id="customer-name" placeholder="Enter your name" required>
+          </label>
+          <label for="customer-phone">
+            Phone Number
+            <input type="tel" id="customer-phone" placeholder="Enter your phone number" required autocomplete="tel">
+          </label>
+          <label for="customer-address">
+            Delivery Address
+            <input type="text" id="customer-address" placeholder="Enter delivery address" required autocomplete="street-address">
+          </label>
+          <button type="submit" class="btn btn-primary btn-block">Confirm Order via WhatsApp</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="year"></span> Haneehah Enterprises. All rights reserved.</p>
+    <p>Elegance in Faith, Quality in Every Detail. · <a href="admin.html">Owner Login</a></p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="store.js"></script>
+  <script src="script.js"></script>
+  <script src="cart.js"></script>
+</body>
+</html>

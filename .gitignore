@@ -1,0 +1,12 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor and local tool folders
+.vscode/
+.idea/
+
+# Environment and secret files
+.env
+.env.*
+*.local

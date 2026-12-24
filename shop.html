@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Shop quality Islamic materials from Haneehah Enterprises.">
+  <meta property="og:title" content="Shop | Haneehah Enterprises">
+  <meta property="og:description" content="Browse Islamic wear, prayer essentials and meaningful gifts from Haneehah Enterprises.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/IMG-20260817-WA0159.jpg">
+  <title>Shop | Haneehah Enterprises</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="index.html" aria-label="Haneehah Enterprises home">
+      <img class="logo-image" src="assets/haneehah-logo-transparent.png" alt="Haneehah Enterprises logo">
+      <span class="logo-name">HANEEHAH <small>ENTERPRISES</small></span>
+    </a>
+
+    <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="shop.html" aria-current="page">Shop</a>
+      <a href="wishlist.html">Favourites</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="cart.html" class="nav-cart">Cart <span data-cart-count>0</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="section shop-section">
+      <div class="section-heading">
+        <p class="eyebrow">OUR COLLECTION</p>
+        <h2>Shop</h2>
+        <p>Browse available items. Sold out items are shown for reference and can't be added to cart.</p>
+      </div>
+
+      <div class="catalogue-controls" aria-label="Catalogue controls">
+        <label class="catalogue-search">
+          Search products
+          <input type="search" id="product-search" placeholder="Search by name, category or description" autocomplete="off">
+        </label>
+        <label>
+          Availability
+          <select id="availability-filter">
+            <option value="all">All products</option>
+            <option value="available">Available only</option>
+            <option value="sold-out">Sold out</option>
+          </select>
+        </label>
+        <label>
+          Minimum price
+          <input type="number" id="min-price" min="0" step="1" inputmode="numeric" placeholder="₦0">
+        </label>
+        <label>
+          Maximum price
+          <input type="number" id="max-price" min="0" step="1" inputmode="numeric" placeholder="No limit">
+        </label>
+        <label>
+          Sort by
+          <select id="sort-products">
+            <option value="newest">Newest</option>
+            <option value="price-low">Price: Low to high</option>
+            <option value="price-high">Price: High to low</option>
+            <option value="name">Name: A to Z</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-outline clear-filters" id="clear-filters">Clear filters</button>
+      </div>
+
+      <div class="filter-tabs" id="filter-tabs" role="tablist" aria-label="Filter products by category"></div>
+      <p class="catalogue-count" id="catalogue-count" aria-live="polite"></p>
+
+      <p class="loading-state" id="loading-state" aria-live="polite">Loading products...</p>
+      <div class="retry-state" id="retry-state" hidden><p class="empty-state">Couldn't load products.</p><button type="button" class="btn btn-outline" id="retry-products">Try Again</button></div>
+      <div class="product-grid" id="product-grid" aria-live="polite"></div>
+      <p class="empty-state" id="empty-state" hidden>No products found in this category yet.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="year"></span> Haneehah Enterprises. All rights reserved.</p>
+    <p>Elegance in Faith, Quality in Every Detail. · <a href="admin.html">Owner Login</a></p>
+  </footer>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="store.js"></script>
+  <script src="script.js"></script>
+  <script src="shop.js"></script>
+</body>
+</html>

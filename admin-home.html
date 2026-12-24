@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Homepage Content | Haneehah Enterprises</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="index.html" aria-label="Haneehah Enterprises home"><img class="logo-image" src="assets/haneehah-logo-transparent.png" alt="Haneehah Enterprises logo"><span class="logo-name">HANEEHAH <small>ENTERPRISES</small></span></a>
+    <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+    <nav class="nav"><a href="index.html">Home</a><a href="admin.html">Dashboard</a><a href="admin.html#goods">Current Goods</a><a href="admin.html#inventory">Inventory</a><a href="admin-home.html" aria-current="page">Homepage Content</a><a href="cart.html" class="nav-cart">Cart <span data-cart-count>0</span></a></nav>
+  </header>
+
+  <main>
+    <section class="section admin-section" id="login-screen">
+      <div class="section-heading"><p class="eyebrow">OWNER ACCESS</p><h2>Sign in to edit the homepage</h2><p>Update the visual content shown to customers on the homepage.</p></div>
+      <form id="login-form" class="admin-login"><label>Access Password<input type="password" id="admin-password" required autocomplete="current-password"></label><button type="submit" class="btn btn-primary btn-block">Unlock Homepage Editor</button><p class="form-note" id="login-error" hidden>Incorrect password. Try again.</p></form>
+    </section>
+
+    <section class="section admin-section" id="dashboard" hidden>
+      <div class="owner-page-toolbar"><a class="btn btn-outline" href="admin.html">Back to Dashboard</a><a class="btn btn-light" href="admin.html#inventory">Inventory</a><a class="btn btn-light" href="admin.html#goods">Current Goods</a></div>
+      <div class="section-heading"><p class="eyebrow">HOMEPAGE CONTENT</p><h2>Edit Homepage Images</h2><p>Replace the hero, collection, story and Instagram images. Changes save in this browser immediately.</p></div>
+      <div class="homepage-editor homepage-editor-page"><div class="admin-subheading"><div><h3>Visual Content</h3><p>Use clear, well-lit product or lifestyle photos for the best result.</p></div><button type="button" class="btn btn-outline btn-small" id="reset-home-images">Reset Defaults</button></div><div class="homepage-image-grid" id="homepage-image-grid"></div></div>
+      <div class="admin-page-actions"><a class="btn btn-primary" href="admin.html">Manage Current Goods</a><button type="button" class="btn btn-light" id="logout-btn">Log Out</button></div>
+    </section>
+  </main>
+
+  <footer><p>© <span id="year"></span> Haneehah Enterprises. All rights reserved.</p><p>Homepage Content Editor</p></footer>
+  <div class="toast" id="toast" hidden></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="store.js"></script>
+  <script src="script.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
