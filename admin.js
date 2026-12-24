@@ -4,10 +4,13 @@
 let legacyLocalProducts = [];
 let pendingProductImage = null;
 
+// Frontend convenience check only. Supabase RLS remains the actual security boundary.
+const OWNER_USER_ID = "5f20ebe5-3441-4a5d-98d2-40490303221c";
+
 async function isAuthed() {
   if (!supabaseClient) return false;
-  const { data } = await supabaseClient.auth.getSession();
-  return !!data.session;
+  const { data, error } = await supabaseClient.auth.getUser();
+  return !error && data.user?.id === OWNER_USER_ID;
 }
 
 function showToast(message) {
@@ -723,8 +726,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     let valid = false;
     if (supabaseClient && window.SUPABASE_CONFIG.adminEmail) {
       const result = await supabaseClient.auth.signInWithPassword({ email: window.SUPABASE_CONFIG.adminEmail, password: value });
-      valid = !result.error;
-      if (result.error) document.getElementById("login-error").textContent = result.error.message;
+      valid = !result.error && result.data.user?.id === OWNER_USER_ID;
+      if (!valid) {
+        if (!result.error) await supabaseClient.auth.signOut({ scope: "local" });
+        document.getElementById("login-error").textContent = result.error?.message || "This account is not authorised to manage this store.";
+      }
     }
     if (valid) {
       await openDashboard();
