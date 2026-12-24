@@ -1,6 +1,6 @@
-/* Owner dashboard. Client-side password gate only — not real security, just keeps
-   the page out of casual visitors' way. Data is stored in this browser's localStorage,
-   so use Export/Import to move the catalogue between devices. */
+/* Owner dashboard. Supabase Auth verifies the owner account; Supabase RLS is the
+   authority for catalogue and storage mutations. Products and homepage images are
+   shared through the existing Supabase project. */
 let legacyLocalProducts = [];
 let pendingProductImage = null;
 
