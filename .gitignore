@@ -10,3 +10,8 @@ Thumbs.db
 .env
 .env.*
 *.local
+
+# Generated authentication and repository-status logs
+.github-auth-status.txt
+.github-repo-status.txt
+auth-login.log
