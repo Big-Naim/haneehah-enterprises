@@ -1,4 +1,5 @@
-/* Shared data layer: products + cart persisted in localStorage (client-side only, per-browser). */
+/* Shared data layer: products and homepage images sync through Supabase; cart and
+   wishlist preferences remain local to the customer's browser. */
 const STORE_KEYS = { PRODUCTS: "hh_products", CART: "hh_cart", HOME_IMAGES: "hh_home_images", WISHLIST: "hh_wishlist", RECENT: "hh_recent" };
 const WHATSAPP_NUMBER = "2348055369585";
 const PRODUCT_IMAGE_BUCKET = "product-images";
