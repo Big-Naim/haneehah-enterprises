@@ -49,7 +49,29 @@ Product uploads are resized to 1200px wide, converted to WebP when supported, an
 - Privacy, returns/refunds, and terms content are editable from the separate owner portal.
 - Supabase RLS must be applied from `supabase-policies.sql` before enabling live orders or reviews.
 
-See `ROADMAP.md` for planned commerce and operations work. Feature requests can be submitted through the GitHub issue template.
+## Roadmap
+
+**Completed**
+- Separate storefront and owner portal
+- Supabase products, inventory, homepage images, and owner-only RLS
+- Cart and WhatsApp checkout
+- Supabase order recording
+- Moderated customer reviews
+- Owner-editable privacy, returns, and terms pages
+- MIT license, security policy, sitemap, and issue templates
+
+**Next**
+- Payment integration when selected
+- Owner order fulfilment dashboard and automated low-stock alerts
+- Delivery zones and fulfilment fees
+- Customer accounts and order history
+- Email confirmations and abandoned-cart recovery
+- Server-side inventory reservation and checkout transactions
+- Custom domain, social preview image, and analytics
+
+Full details: [`ROADMAP.md`](ROADMAP.md)
+
+Feature requests can be submitted through the GitHub issue template.
 
 ## Deployment
 
