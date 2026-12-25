@@ -34,7 +34,8 @@ function renderCartRow(product, qty, size = "", variant = "") {
   const plus = document.createElement("button");
   plus.type = "button";
   plus.textContent = "+";
-  plus.disabled = Number.isInteger(product.stock) && qty >= product.stock;
+  const itemStock = getCartItemStock({ id: product.id, qty, size, variant }, product);
+  plus.disabled = Number.isFinite(itemStock) && qty >= itemStock;
   plus.addEventListener("click", () => {
     updateCartQty(product.id, qty + 1, size, variant);
     renderCart();
@@ -52,6 +53,18 @@ function renderCartRow(product, qty, size = "", variant = "") {
 
   row.append(img, info, qtyControl, removeBtn);
   return row;
+}
+
+function getCartItemStock(item, product) {
+  if (Array.isArray(product.variant_inventory) && product.variant_inventory.length) {
+    const combination = product.variant_inventory.find((entry) => {
+      const attributes = entry.attributes || {};
+      return (!attributes.size || attributes.size === (item.size || ""))
+        && (!attributes.variant || attributes.variant === (item.variant || ""));
+    });
+    if (combination) return Number(combination.stock) || 0;
+  }
+  return Number.isInteger(product.stock) ? product.stock : Infinity;
 }
 
 function getCartIssues(cart, products) {

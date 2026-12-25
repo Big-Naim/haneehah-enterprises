@@ -8,8 +8,8 @@ A static storefront for Haneehah Enterprises with Supabase authentication, produ
 - `shop.html` - Product catalogue and filters
 - `product.html` - Product details, variants, and stock
 - `cart.html` - Cart and WhatsApp order confirmation
-- `admin.html` - Owner product and inventory dashboard
-- `admin-home.html` - Owner homepage image editor
+- `admin.html` - Compatibility redirect to the separate owner portal
+- `admin-home.html` - Compatibility redirect to the separate owner portal
 
 ## Run locally
 
@@ -23,7 +23,7 @@ The app requires network access to Supabase. It also uses browser `localStorage`
 2. Create a `products` table if it does not already exist.
 3. Open the Supabase SQL Editor and run `supabase-policies.sql`.
 4. Replace the owner email in `supabase-config.js` and in the SQL owner policies if it differs.
-5. Create or confirm the Supabase owner account in Authentication, then sign in through `admin.html`.
+5. Create or confirm the Supabase owner account in Authentication, then deploy `owner-portal/` as a separate project and sign in there. Do not publish owner links in the storefront.
 6. Reload the storefront after schema changes so Supabase refreshes its schema cache.
 
 `supabase-config.js` contains public browser configuration only. Do not add a Supabase `service_role`, database password, or private token to this repository.
@@ -44,7 +44,7 @@ Product uploads are resized to 1200px wide, converted to WebP when supported, an
 
 ## Deployment
 
-This is a static site and can be hosted with GitHub Pages, Netlify, Cloudflare Pages, or another static host.
+The storefront is a static site and can be hosted with GitHub Pages, Netlify, Cloudflare Pages, or another static host. Deploy `owner-portal/` as a separate private project or subdomain, and keep its URL known only to the owner.
 
 Before deployment:
 
