@@ -4,3 +4,5 @@ Allow: /
 Disallow: /admin.html
 Disallow: /admin-home.html
 Disallow: /owner-portal/
+
+Sitemap: https://haneehah-enterprises.vercel.app/sitemap.xml

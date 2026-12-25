@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="Haneehah Enterprises store policy.">
+  <link rel="canonical" href="https://haneehah-enterprises.vercel.app/policy.html">
+  <link rel="icon" type="image/png" href="assets/haneehah-logo-transparent.png">
+  <title>Store Policy | Haneehah Enterprises</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="index.html" aria-label="Haneehah Enterprises home"><img class="logo-image" src="assets/haneehah-logo-transparent.png" alt="Haneehah Enterprises logo"><span class="logo-name">HANEEHAH <small>ENTERPRISES</small></span></a>
+    <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+    <nav class="nav"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="wishlist.html">Favourites</a><a href="cart.html" class="nav-cart">Cart <span data-cart-count>0</span></a></nav>
+  </header>
+  <main>
+    <section class="section policy-section">
+      <div class="section-heading"><p class="eyebrow">STORE INFORMATION</p><h1 id="policy-title">Store Policy</h1></div>
+      <article class="policy-content" id="policy-content">Loading policy...</article>
+    </section>
+  </main>
+  <footer><p>© <span id="year"></span> Haneehah Enterprises. All rights reserved.</p></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="store.js"></script>
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const slug = new URLSearchParams(window.location.search).get("page") || "privacy";
+      const title = document.getElementById("policy-title");
+      const content = document.getElementById("policy-content");
+      try {
+        const page = await loadCommercePage(slug);
+        title.textContent = page.title;
+        content.textContent = page.content;
+        document.title = `${page.title} | Haneehah Enterprises`;
+        const canonical = document.querySelector('link[rel="canonical"]');
+        if (canonical) canonical.href = `https://haneehah-enterprises.vercel.app/policy.html?page=${encodeURIComponent(slug)}`;
+      } catch (error) {
+        title.textContent = "Policy unavailable";
+        content.textContent = "This policy is temporarily unavailable. Please contact Haneehah Enterprises for more information.";
+      }
+    });
+  </script>
+</body>
+</html>

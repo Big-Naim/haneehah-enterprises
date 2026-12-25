@@ -7,7 +7,11 @@
   <meta property="og:title" content="Your Cart | Haneehah Enterprises">
   <meta property="og:description" content="Review your Haneehah Enterprises order and confirm it through WhatsApp.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/haneehah-logo-transparent.png">
+  <meta property="og:image" content="https://haneehah-enterprises.vercel.app/assets/haneehah-logo-transparent.png">
+  <meta property="og:url" content="https://haneehah-enterprises.vercel.app/cart.html">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://haneehah-enterprises.vercel.app/cart.html">
+  <link rel="icon" type="image/png" href="assets/haneehah-logo-transparent.png">
   <title>Cart | Haneehah Enterprises</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,9 +67,13 @@
           </label>
           <label for="customer-address">
             Delivery Address
-            <input type="text" id="customer-address" placeholder="Enter delivery address" required autocomplete="street-address">
+            <input type="text" id="customer-address" placeholder="Enter full delivery address, area and state" required minlength="10" autocomplete="street-address">
           </label>
-          <button type="submit" class="btn btn-primary btn-block">Confirm Order via WhatsApp</button>
+          <label class="checkout-consent">
+            <input type="checkbox" id="checkout-consent" required>
+            I confirm that the delivery details are correct and agree to be contacted about this order.
+          </label>
+          <button type="submit" class="btn btn-primary btn-block" id="checkout-submit">Confirm Order via WhatsApp</button>
         </form>
       </div>
     </section>
@@ -74,6 +82,7 @@
   <footer>
     <p>© <span id="year"></span> Haneehah Enterprises. All rights reserved.</p>
     <p>Elegance in Faith, Quality in Every Detail.</p>
+    <p><a href="policy.html?page=privacy">Privacy</a> · <a href="policy.html?page=returns">Returns &amp; Refunds</a> · <a href="policy.html?page=terms">Terms</a></p>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

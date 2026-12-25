@@ -138,6 +138,32 @@ function renderProductOptions(product) {
   renderOptionGroup("Size", product.sizes, "size");
 }
 
+async function renderProductReviews() {
+  const grid = document.getElementById("product-review-grid");
+  const empty = document.getElementById("product-reviews-empty");
+  if (!grid || typeof loadApprovedReviews !== "function" || !detailProduct) return;
+  try {
+    const reviews = await loadApprovedReviews(detailProduct.id);
+    if (!reviews.length) return;
+    empty.hidden = true;
+    grid.innerHTML = "";
+    reviews.forEach((review) => {
+      const article = document.createElement("article");
+      const stars = document.createElement("div");
+      stars.className = "stars";
+      stars.textContent = "★★★★★".slice(0, review.rating);
+      const comment = document.createElement("p");
+      comment.textContent = review.comment;
+      const name = document.createElement("strong");
+      name.textContent = review.customer_name;
+      article.append(stars, comment, name);
+      grid.appendChild(article);
+    });
+  } catch (error) {
+    console.error(error);
+  }
+}
+
 function renderRelatedProducts(products) {
   const related = products.filter((product) => product.id !== detailProduct.id && product.category === detailProduct.category).slice(0, 4);
   const section = document.getElementById("related-section");
@@ -170,6 +196,21 @@ function renderProductDetail(products) {
   document.querySelector('meta[name="description"]').content = `${detailProduct.name} — ${detailProduct.description || "Shop from Haneehah Enterprises."}`;
   document.querySelector('meta[property="og:title"]').content = `${detailProduct.name} | Haneehah Enterprises`;
   document.querySelector('meta[property="og:description"]').content = detailProduct.description || "Shop from Haneehah Enterprises.";
+  document.querySelector('meta[property="og:image"]')?.setAttribute("content", resolveProductImage(detailProduct.image));
+  const canonicalUrl = `https://haneehah-enterprises.vercel.app/product.html?id=${encodeURIComponent(detailProduct.id)}`;
+  let canonical = document.querySelector('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement("link");
+    canonical.rel = "canonical";
+    document.head.appendChild(canonical);
+  }
+  canonical.href = canonicalUrl;
+  document.querySelector('script[data-product-schema]')?.remove();
+  const schema = document.createElement("script");
+  schema.type = "application/ld+json";
+  schema.dataset.productSchema = "true";
+  schema.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: detailProduct.name, description: detailProduct.description || "Shop from Haneehah Enterprises.", image: resolveProductImage(detailProduct.image), sku: detailProduct.id, brand: { "@type": "Brand", name: "Haneehah Enterprises" }, offers: { "@type": "Offer", priceCurrency: "NGN", price: Number(detailProduct.price) || 0, availability: hasProductStock(detailProduct) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock", url: canonicalUrl } });
+  document.head.appendChild(schema);
   document.getElementById("breadcrumb-name").textContent = detailProduct.name;
   document.getElementById("product-category").textContent = detailProduct.category;
   document.getElementById("product-name").textContent = detailProduct.name;
@@ -203,6 +244,7 @@ function renderProductDetail(products) {
   };
   document.getElementById("product-whatsapp").href = buildWhatsAppUrl(detailProduct);
   renderRelatedProducts(products);
+  renderProductReviews();
 }
 
 function updateDetailQuantity(amount) {
@@ -226,6 +268,35 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("quantity-plus").addEventListener("click", () => updateDetailQuantity(1));
   document.getElementById("gallery-prev").addEventListener("click", () => selectProductImage(gallerySources[(galleryIndex - 1 + gallerySources.length) % gallerySources.length], (galleryIndex - 1 + gallerySources.length) % gallerySources.length));
   document.getElementById("gallery-next").addEventListener("click", () => selectProductImage(gallerySources[(galleryIndex + 1) % gallerySources.length], (galleryIndex + 1) % gallerySources.length));
+  document.getElementById("product-review-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const name = document.getElementById("review-name").value.trim();
+    const rating = Number(document.getElementById("review-rating").value);
+    const comment = document.getElementById("review-comment").value.trim();
+    const status = document.getElementById("review-status");
+    const submit = document.getElementById("review-submit");
+    status.hidden = false;
+    if (name.length < 2 || !rating || comment.length < 10) {
+      status.textContent = "Add your name, a rating, and a review of at least 10 characters.";
+      return;
+    }
+    if (!detailProduct) {
+      status.textContent = "Load a product before submitting a review.";
+      return;
+    }
+    submit.disabled = true;
+    submit.textContent = "Submitting...";
+    try {
+      await submitReview({ product_id: detailProduct.id, customer_name: name, rating, comment });
+      status.textContent = "Thank you. Your review has been submitted for approval.";
+      event.target.reset();
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      submit.disabled = false;
+      submit.textContent = "Submit Review";
+    }
+  });
   let touchStartX = 0;
   const gallery = document.querySelector(".product-main-image");
   gallery.addEventListener("touchstart", (event) => { touchStartX = event.changedTouches[0].clientX; }, { passive: true });

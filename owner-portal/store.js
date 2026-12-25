@@ -347,6 +347,24 @@ async function saveHomeImageRemote(imageKey, imageUrl) {
   if (error) throw error;
 }
 
+async function loadCommercePages() {
+  if (!supabaseClient) throw new Error("Store configuration is unavailable.");
+  const { data, error } = await supabaseClient
+    .from("commerce_pages")
+    .select("slug, title, content, updated_at")
+    .order("slug", { ascending: true });
+  if (error) throw error;
+  return data || [];
+}
+
+async function saveCommercePage(page) {
+  if (!supabaseClient) throw new Error("Store configuration is unavailable.");
+  const { error } = await supabaseClient
+    .from("commerce_pages")
+    .upsert({ ...page, updated_at: new Date().toISOString() }, { onConflict: "slug" });
+  if (error) throw error;
+}
+
 async function resetHomeImagesRemote() {
   localStorage.removeItem(STORE_KEYS.HOME_IMAGES);
   cachedHomeImages = null;

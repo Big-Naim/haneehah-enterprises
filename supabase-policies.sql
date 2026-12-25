@@ -6,8 +6,40 @@ create table if not exists public.homepage_images (
     updated_at timestamptz default now()
 );
 
+create table if not exists public.orders (
+    id uuid primary key default gen_random_uuid(),
+    order_number text unique not null,
+    customer_name text not null,
+    customer_phone text not null,
+    delivery_address text not null,
+    items jsonb not null default '[]'::jsonb,
+    total numeric(12,2) not null default 0,
+    status text not null default 'pending_whatsapp' check (status in ('pending_whatsapp', 'confirmed', 'processing', 'completed', 'cancelled')),
+    created_at timestamptz not null default now()
+);
+
+create table if not exists public.reviews (
+    id uuid primary key default gen_random_uuid(),
+    product_id text,
+    customer_name text not null,
+    rating integer not null check (rating between 1 and 5),
+    comment text not null,
+    approved boolean not null default false,
+    created_at timestamptz not null default now()
+);
+
+create table if not exists public.commerce_pages (
+    slug text primary key,
+    title text not null,
+    content text not null,
+    updated_at timestamptz not null default now()
+);
+
 alter table public.products enable row level security;
 alter table public.homepage_images enable row level security;
+alter table public.orders enable row level security;
+alter table public.reviews enable row level security;
+alter table public.commerce_pages enable row level security;
 
 -- Public read policies for tables
 drop policy if exists "Anyone can view products" on public.products;
@@ -21,6 +53,26 @@ drop policy if exists "Public can read homepage images" on public.homepage_image
 create policy "Public can read homepage images"
 on public.homepage_images for select to anon, authenticated
 using (true);
+
+drop policy if exists "Public can read approved reviews" on public.reviews;
+create policy "Public can read approved reviews"
+on public.reviews for select to anon, authenticated
+using (approved = true);
+
+drop policy if exists "Customers can submit reviews" on public.reviews;
+create policy "Customers can submit reviews"
+on public.reviews for insert to anon, authenticated
+with check (approved = false);
+
+drop policy if exists "Public can read commerce pages" on public.commerce_pages;
+create policy "Public can read commerce pages"
+on public.commerce_pages for select to anon, authenticated
+using (true);
+
+drop policy if exists "Customers can submit orders" on public.orders;
+create policy "Customers can submit orders"
+on public.orders for insert to anon, authenticated
+with check (status = 'pending_whatsapp');
 
 -- Add product columns if not present
 alter table public.products
@@ -54,6 +106,53 @@ end $$;
 -- Products table indexes
 create index if not exists idx_products_created_at
 on public.products (created_at);
+
+create index if not exists idx_orders_created_at
+on public.orders (created_at desc);
+
+create index if not exists idx_reviews_product_approved
+on public.reviews (product_id, approved, created_at desc);
+
+insert into public.commerce_pages (slug, title, content)
+values
+    ('privacy', 'Privacy Policy', 'Add your privacy policy, including how customer details and WhatsApp enquiries are handled.'),
+    ('returns', 'Returns & Refunds', 'Add your return, exchange, and refund terms.'),
+    ('terms', 'Terms & Conditions', 'Add your store terms, ordering process, delivery terms, and business rules.')
+on conflict (slug) do nothing;
+
+-- Owner policies for orders, reviews, and commerce pages
+drop policy if exists "Owner can read orders" on public.orders;
+create policy "Owner can read orders"
+on public.orders for select to authenticated
+using ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid);
+
+drop policy if exists "Owner can update orders" on public.orders;
+create policy "Owner can update orders"
+on public.orders for update to authenticated
+using ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid)
+with check ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid);
+
+drop policy if exists "Owner can read reviews" on public.reviews;
+create policy "Owner can read reviews"
+on public.reviews for select to authenticated
+using ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid);
+
+drop policy if exists "Owner can manage reviews" on public.reviews;
+create policy "Owner can manage reviews"
+on public.reviews for update to authenticated
+using ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid)
+with check ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid);
+
+drop policy if exists "Owner can delete reviews" on public.reviews;
+create policy "Owner can delete reviews"
+on public.reviews for delete to authenticated
+using ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid);
+
+drop policy if exists "Owner can manage commerce pages" on public.commerce_pages;
+create policy "Owner can manage commerce pages"
+on public.commerce_pages for all to authenticated
+using ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid)
+with check ((select auth.uid()) = '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid);
 
 -- Owner policies for products table
 -- Owner authorization is tied to the dedicated Supabase Auth user UUID.

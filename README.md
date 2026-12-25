@@ -42,6 +42,15 @@ Product uploads are resized to 1200px wide, converted to WebP when supported, an
 - Never expose a Supabase `service_role` key or other private credential in a browser file.
 - Restrict allowed domains in Supabase Authentication Site URL and Redirect URLs after deploying the storefront.
 
+## Commerce features
+
+- Checkout records a pending WhatsApp order in Supabase before opening WhatsApp.
+- Customer reviews are public only after owner approval.
+- Privacy, returns/refunds, and terms content are editable from the separate owner portal.
+- Supabase RLS must be applied from `supabase-policies.sql` before enabling live orders or reviews.
+
+See `ROADMAP.md` for planned commerce and operations work. Feature requests can be submitted through the GitHub issue template.
+
 ## Deployment
 
 The storefront is a static site and can be hosted with GitHub Pages, Netlify, Cloudflare Pages, or another static host. Deploy `owner-portal/` as a separate private project or subdomain, and keep its URL known only to the owner.

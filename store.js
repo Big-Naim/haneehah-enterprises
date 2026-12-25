@@ -41,6 +41,7 @@ const LOCAL_PRODUCT_IMAGES = [
   "assets/IMG-20260817-WA0152.jpg", "assets/IMG-20260817-WA0153.jpg", "assets/IMG-20260817-WA0158.jpg"
 ];
 
+// Legacy offline catalogue. It is not used when Supabase is configured.
 const DEFAULT_PRODUCTS = [
   { id: "p1", name: "Classic Black Abaya", category: "Abayas", price: 25000, image: LOCAL_PRODUCT_IMAGES[0], description: "Flowy everyday abaya with soft finish.", available: true },
   { id: "p2", name: "Embroidered Occasion Abaya", category: "Abayas", price: 38000, image: LOCAL_PRODUCT_IMAGES[1], description: "Premium embroidered abaya for special events.", available: true },
@@ -222,25 +223,18 @@ function defaultSizesForCategory(category) {
 
 function getProducts() {
   const raw = localStorage.getItem(STORE_KEYS.PRODUCTS);
-  if (!raw) {
-    const products = normalizeProducts(DEFAULT_PRODUCTS);
-    saveProducts(products);
-    return products;
-  }
+  if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? normalizeProducts(parsed) : normalizeProducts(DEFAULT_PRODUCTS);
+    return Array.isArray(parsed) ? normalizeProducts(parsed) : [];
   } catch {
-    return normalizeProducts(DEFAULT_PRODUCTS);
+    return [];
   }
 }
 
 async function loadProducts() {
   if (cachedProducts) return cachedProducts;
-  if (!supabaseClient) {
-    cachedProducts = getProducts();
-    return cachedProducts;
-  }
+  if (!supabaseClient) throw new Error("Store configuration is unavailable.");
   if (!productsRequest) {
     const localProducts = getProducts();
     const remoteRequest = supabaseClient.from("products").select(PRODUCT_FIELDS).order("created_at", { ascending: true })
@@ -258,13 +252,12 @@ async function loadProducts() {
       });
     productsRequest = remoteRequest.catch((error) => {
       productsRequest = null;
-      if (localProducts.length) return localProducts;
       throw error;
     });
   }
   return Promise.race([
     productsRequest,
-    new Promise((resolve) => setTimeout(() => resolve(getProducts()), 1200))
+    new Promise((resolve, reject) => setTimeout(() => reject(new Error("The catalogue timed out. Please try again.")), 1200))
   ]);
 }
 
@@ -395,6 +388,49 @@ function updateCartQty(productId, qty, size = "", variant = "") {
 
 function clearCart() {
   saveCart([]);
+}
+
+async function submitOrder(order) {
+  if (!supabaseClient) throw new Error("Order storage is unavailable. Please try WhatsApp again later.");
+  const { data, error } = await supabaseClient
+    .from("orders")
+    .insert(order)
+    .select("id, order_number")
+    .single();
+  if (error) throw new Error("Could not record this order. " + error.message);
+  return data;
+}
+
+async function submitReview(review) {
+  if (!supabaseClient) throw new Error("Review submission is unavailable.");
+  const { error } = await supabaseClient
+    .from("reviews")
+    .insert({ ...review, approved: false });
+  if (error) throw new Error("Could not submit the review. " + error.message);
+}
+
+async function loadCommercePage(slug) {
+  if (!supabaseClient) throw new Error("Store configuration is unavailable.");
+  const { data, error } = await supabaseClient
+    .from("commerce_pages")
+    .select("slug, title, content, updated_at")
+    .eq("slug", slug)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+async function loadApprovedReviews(productId = null) {
+  if (!supabaseClient) return [];
+  let query = supabaseClient
+    .from("reviews")
+    .select("id, product_id, customer_name, rating, comment, created_at")
+    .eq("approved", true)
+    .order("created_at", { ascending: false });
+  if (productId) query = query.eq("product_id", productId);
+  const { data, error } = await query;
+  if (error) throw error;
+  return data || [];
 }
 
 function cartCount() {

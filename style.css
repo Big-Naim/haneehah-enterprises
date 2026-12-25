@@ -736,6 +736,17 @@ footer .logo { color: white; }
 .social-links { display: flex; gap: 8px; margin-top: 25px; }
 .social-links a { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; color: white; font-size: 10px; font-weight: 700; }
 .footer-bottom { position: absolute; right: 7%; bottom: 22px; color: rgba(255,255,255,.4); font-size: 11px; }
+.footer-policies { display: flex; gap: 10px; margin-top: 6px; }
+.footer-policies a { color: rgba(255,255,255,.72); }
+.policy-section { max-width: 900px; }
+.policy-content { min-height: 220px; white-space: pre-line; color: var(--muted); line-height: 1.8; }
+.review-form { max-width: 760px; margin: 28px auto 0; display: grid; gap: 16px; }
+.review-form label { display: grid; gap: 8px; color: var(--green); font-weight: 700; }
+.review-form input, .review-form select, .review-form textarea { width: 100%; }
+.review-form p { margin: 0; }
+.checkout-consent { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font-size: 13px; }
+.checkout-consent input { width: auto; margin-top: 3px; }
+.product-reviews-section { background: var(--cream); }
 
 @media (max-width: 800px) {
   .nav-shop-button { margin-top: 7px; text-align: center; }

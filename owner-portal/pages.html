@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Store Policies | Haneehah Owner Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="section">
+    <section class="section-heading"><p class="eyebrow">OWNER PORTAL</p><h1>Edit Store Policies</h1><p>Changes appear on the public policy page.</p></section>
+
+    <section id="login-screen" class="section admin-section">
+      <form id="login-form" class="admin-login">
+        <label>Access Password<input type="password" id="admin-password" required autocomplete="current-password"></label>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        <p class="form-note" id="login-error" hidden></p>
+      </form>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="owner-page-toolbar"><a class="btn btn-outline" href="index.html">Back to Dashboard</a><button type="button" class="btn btn-light" id="logout-btn">Log Out</button></div>
+      <form id="pages-form" class="admin-form">
+        <label>Privacy Policy<textarea id="privacy-content" rows="10" required></textarea></label>
+        <label>Returns &amp; Refunds<textarea id="returns-content" rows="10" required></textarea></label>
+        <label>Terms &amp; Conditions<textarea id="terms-content" rows="10" required></textarea></label>
+        <button type="submit" class="btn btn-primary" id="save-pages">Save Policies</button>
+        <p id="pages-status" role="status" hidden></p>
+      </form>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="store.js"></script>
+  <script src="pages.js"></script>
+</body>
+</html>

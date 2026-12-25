@@ -103,9 +103,38 @@ async function applyHomeImages() {
   });
 }
 
+async function renderHomepageReviews() {
+  const grid = document.getElementById("homepage-review-grid");
+  const empty = document.getElementById("homepage-reviews-empty");
+  if (!grid || typeof loadApprovedReviews !== "function") return;
+  try {
+    const reviews = await loadApprovedReviews();
+    if (!reviews.length) return;
+    if (empty) empty.hidden = true;
+    grid.innerHTML = "";
+    reviews.slice(0, 6).forEach((review) => {
+      const article = document.createElement("article");
+      const stars = document.createElement("div");
+      stars.className = "stars";
+      stars.textContent = "★★★★★".slice(0, review.rating);
+      const comment = document.createElement("p");
+      comment.textContent = review.comment;
+      const name = document.createElement("strong");
+      name.textContent = review.customer_name;
+      const verified = document.createElement("span");
+      verified.textContent = "Customer review";
+      article.append(stars, comment, name, verified);
+      grid.appendChild(article);
+    });
+  } catch (error) {
+    console.error(error);
+  }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   await applyHomeImages();
   await renderPopularPicks();
+  await renderHomepageReviews();
   await renderRecentlyViewed();
   try { applyAvailableHomepageCategories(await loadProducts()); } catch {}
   document.getElementById("home-search-form")?.addEventListener("submit", (event) => {

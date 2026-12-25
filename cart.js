@@ -129,7 +129,19 @@ async function renderCart() {
   totalEl.textContent = formatPrice(total);
 }
 
-async function buildOrderMessage(name, phone, address) {
+function normalizeNigeriaPhone(value) {
+  const digits = value.replace(/[^0-9+]/g, "");
+  if (/^0[789][01]\d{8}$/.test(digits)) return "234" + digits.slice(1);
+  if (/^234[789][01]\d{8}$/.test(digits)) return digits;
+  if (/^\+234[789][01]\d{8}$/.test(digits)) return digits.slice(1);
+  return "";
+}
+
+function validateCheckoutName(name) {
+  return name.length >= 2 && /^[\p{L}][\p{L} .'-]*$/u.test(name);
+}
+
+async function buildOrderMessage(name, phone, address, orderNumber) {
   const products = await loadProducts();
   const cart = getCart();
   let total = 0;
@@ -148,7 +160,7 @@ async function buildOrderMessage(name, phone, address) {
     .filter(Boolean);
 
   let message = "HANEEHAH ENTERPRISES ORDER\n\n";
-  message += `Customer name: ${name}\nPhone: ${phone}\nDelivery address: ${address}\n\n`;
+  message += `Order number: ${orderNumber}\nCustomer name: ${name}\nPhone: ${phone}\nDelivery address: ${address}\n\n`;
   message += "ORDER ITEMS:\n\n";
   message += lines.join("\n\n");
   message += `\n\nTOTAL: ${formatPrice(total)}`;
@@ -168,24 +180,60 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (form) {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const submitButton = document.getElementById("checkout-submit");
       const name = document.getElementById("customer-name").value.trim();
-      const phone = document.getElementById("customer-phone").value.trim();
+      const phoneInput = document.getElementById("customer-phone").value.trim();
+      const phone = normalizeNigeriaPhone(phoneInput);
       const address = document.getElementById("customer-address").value.trim();
+      const consent = document.getElementById("checkout-consent").checked;
+      const validationEl = document.getElementById("cart-validation");
       const products = await loadProducts();
       const cart = getCart();
-      const validationEl = document.getElementById("cart-validation");
       const issues = getCartIssues(cart, products);
+
       if (!cart.length) issues.unshift("Your cart is empty.");
-      if (!name || !phone || !address) issues.unshift("Please provide your name, phone number, and delivery address.");
+      if (!validateCheckoutName(name)) issues.unshift("Enter a valid name.");
+      if (!phone) issues.unshift("Enter a valid Nigerian phone number, such as 08012345678.");
+      if (address.length < 10) issues.unshift("Enter a complete delivery address, including area and state.");
+      if (!consent) issues.unshift("Confirm that the delivery details are correct.");
+
       if (issues.length) {
         validationEl.textContent = [...new Set(issues)].join(" ");
         validationEl.hidden = false;
         return;
       }
 
-      const message = await buildOrderMessage(name, phone, address);
-      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-      window.open(url, "_blank", "noopener");
+      submitButton.disabled = true;
+      submitButton.textContent = "Recording order...";
+      try {
+        const total = cart.reduce((sum, item) => {
+          const product = products.find((candidate) => candidate.id === item.id);
+          return sum + (product?.price ? product.price * item.qty : 0);
+        }, 0);
+        const orderNumber = `HH-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+        await submitOrder({
+          order_number: orderNumber,
+          customer_name: name,
+          customer_phone: phone,
+          delivery_address: address,
+          items: cart,
+          total,
+          status: "pending_whatsapp"
+        });
+        const message = await buildOrderMessage(name, phoneInput, address, orderNumber);
+        const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+        window.open(url, "_blank", "noopener");
+        validationEl.textContent = `Order ${orderNumber} recorded. Continue in WhatsApp to confirm availability and delivery.`;
+        validationEl.hidden = false;
+        clearCart();
+        await renderCart();
+      } catch (error) {
+        validationEl.textContent = error.message;
+        validationEl.hidden = false;
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Confirm Order via WhatsApp";
+      }
     });
   }
 });

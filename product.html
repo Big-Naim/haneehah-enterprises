@@ -8,6 +8,8 @@
   <meta property="og:description" content="View product details and order from Haneehah Enterprises.">
   <meta property="og:type" content="product">
   <meta property="og:image" content="assets/IMG-20260817-WA0159.jpg">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" type="image/png" href="assets/haneehah-logo-transparent.png">
   <title>Product | Haneehah Enterprises</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,6 +71,18 @@
       </div>
     </section>
 
+    <section class="section product-reviews-section">
+      <div class="section-heading"><p class="eyebrow">RATINGS & REVIEWS</p><h2>Customer feedback</h2><p>Submitted reviews appear after approval by the store team.</p></div>
+      <div class="review-grid" id="product-review-grid"><p class="empty-state" id="product-reviews-empty">No approved reviews for this product yet.</p></div>
+      <form id="product-review-form" class="review-form">
+        <label>Name<input type="text" id="review-name" required minlength="2" autocomplete="name"></label>
+        <label>Rating<select id="review-rating" required><option value="">Choose rating</option><option value="5">5 - Excellent</option><option value="4">4 - Very good</option><option value="3">3 - Good</option><option value="2">2 - Fair</option><option value="1">1 - Poor</option></select></label>
+        <label>Review<textarea id="review-comment" required minlength="10" maxlength="1000" rows="5" placeholder="Tell customers about your experience"></textarea></label>
+        <button type="submit" class="btn btn-primary" id="review-submit">Submit Review</button>
+        <p id="review-status" role="status" hidden></p>
+      </form>
+    </section>
+
     <section class="section related-section" id="related-section" hidden>
       <div class="section-heading">
         <p class="eyebrow">YOU MAY ALSO LIKE</p>
@@ -81,6 +95,7 @@
   <footer>
     <p>© <span id="year"></span> Haneehah Enterprises. All rights reserved.</p>
     <p>Elegance in Faith, Quality in Every Detail.</p>
+    <p><a href="policy.html?page=privacy">Privacy</a> · <a href="policy.html?page=returns">Returns &amp; Refunds</a> · <a href="policy.html?page=terms">Terms</a></p>
   </footer>
 
   <div class="toast" id="toast" hidden></div>
