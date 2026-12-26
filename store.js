@@ -392,9 +392,9 @@ function clearCart() {
 
 async function submitOrder(order) {
   if (!supabaseClient) throw new Error("Order storage is unavailable. Please try WhatsApp again later.");
-  const { data, error } = await supabaseClient
-    .from("orders")
-    .insert(order);
+  const { data, error } = await supabaseClient.rpc("create_order_and_deduct_inventory", {
+    p_order: order
+  });
   if (error) throw new Error("Could not record this order. " + error.message);
   return data;
 }
