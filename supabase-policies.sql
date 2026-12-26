@@ -1,4 +1,8 @@
--- Run this in the Supabase SQL Editor to set up tables, storage buckets, and RLS policies.
+-- LEGACY INITIAL BOOTSTRAP ONLY.
+-- Do not rerun this file against the current production project after the Haneehah
+-- admin RBAC migrations. The live role-aware policies and functions are documented
+-- in supabase/README.md; use reviewed versioned migrations for future changes.
+-- This file retains the original single-owner bootstrap for historical reference.
 
 create table if not exists public.homepage_images (
     image_key text primary key,
