@@ -14,6 +14,8 @@ The following migrations are applied to production:
 - `20261226204951_tighten_staff_rls_and_index_admin_tables`
 - `20261226205118_consolidate_review_read_policy`
 - `20261226205151_expand_admin_activity_audit_coverage`
+- `20261226205224_restrict_order_payment_status_to_payment_trigger`
+- `20261226205230_require_order_permission_for_bulk_restock`
 
 The original project predated migration tracking. These are the first tracked production migrations; do not run a blind `db push` or migration repair against this project. First compare the live schema and migration history.
 
