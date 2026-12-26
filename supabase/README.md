@@ -19,6 +19,7 @@ The following migrations are applied to production:
 - `20261226205330_add_permission_checked_inventory_adjustment_rpc`
 - `20261226205342_limit_content_staff_to_storefront_content`
 - `20261226205422_apply_staff_permissions_to_storage_uploads`
+- `20261226205444_enforce_manual_payment_verification_and_totals`
 
 The original project predated migration tracking. These are the first tracked production migrations; do not run a blind `db push` or migration repair against this project. First compare the live schema and migration history.
 
@@ -36,7 +37,7 @@ Authorization is checked in Postgres through `private.has_permission(text)` and 
 ## Manual payments and delivery
 
 - Payment records are stored in `public.payments`.
-- Payment status on an order is recalculated from verified payment records.
+- New payment records must be pending. Only finance/manager-authorised staff can verify or reject them; the database stamps the verifier and time, prevents verified payments exceeding the order total, and recalculates order payment status from verified records.
 - Supported methods: bank transfer, cash, other.
 - Delivery progress is tracked on `public.orders.delivery_status`; fulfilment is managed manually.
 - Inventory adjustments use the permission-checked `public.adjust_inventory(jsonb)` RPC and are recorded in `public.inventory_movements`.
