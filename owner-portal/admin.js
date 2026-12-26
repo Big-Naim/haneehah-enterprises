@@ -543,6 +543,26 @@ async function initDashboard() {
   const isProductDashboard = !!productForm;
   legacyLocalProducts = getProducts();
 
+  const role = CURRENT_STAFF_PROFILE?.role || "";
+  const canManageProducts = ["owner","manager"].includes(role);
+  const canManageInventory = ["owner","manager","inventory_staff"].includes(role);
+  document.querySelectorAll('[data-owner-view="goods"]').forEach(el => { if (!canManageProducts) el.hidden = true; });
+  document.querySelectorAll('[data-owner-view="inventory"]').forEach(el => { if (!canManageInventory) el.hidden = true; });
+  const goodsView = document.getElementById("owner-view-goods");
+  const inventoryView = document.getElementById("owner-view-inventory");
+  if (goodsView && !canManageProducts) goodsView.hidden = true;
+  if (inventoryView && !canManageInventory) inventoryView.hidden = true;
+  if (!canManageProducts) {
+    document.getElementById("product-form")?.setAttribute("hidden", "");
+    document.getElementById("admin-list")?.setAttribute("hidden", "");
+    document.getElementById("inventory-add-form")?.setAttribute("hidden", "");
+  }
+  if (role === "inventory_staff") document.getElementById("inventory-add-form")?.setAttribute("hidden", "");
+  if (role !== "owner") {
+    document.getElementById("staff-nav-link")?.setAttribute("hidden", "");
+    document.getElementById("staff-overview-link")?.setAttribute("hidden", "");
+  }
+
   const logoutButton = document.getElementById("logout-btn");
   const topLogoutButton = document.getElementById("logout-top-btn");
   const logoutButtons = [logoutButton, topLogoutButton].filter(Boolean);
