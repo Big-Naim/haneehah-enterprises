@@ -12,7 +12,7 @@ The following migrations are applied to production:
 - `20261226204926_haneehah_order_payment_inventory_audit_triggers`
 - `20261226204931_fix_payment_status_trigger_return`
 - `20261226204951_tighten_staff_rls_and_index_admin_tables`
-- `20261226205000_consolidate_review_read_policy`
+- `20261226205118_consolidate_review_read_policy`
 
 The original project predated migration tracking. These are the first tracked production migrations; do not run a blind `db push` or migration repair against this project. First compare the live schema and migration history.
 
