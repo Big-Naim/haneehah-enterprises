@@ -25,22 +25,22 @@ create index if not exists customers_last_order_idx on public.customers(last_ord
 
 -- Backfill customers from existing orders without altering historical order snapshots.
 insert into public.customers(full_name,phone,email,first_order_at,last_order_at,total_orders,lifetime_value)
-select distinct on (regexp_replace(coalesce(customer_phone,''),'\\D','','g'))
+select distinct on (regexp_replace(coalesce(customer_phone,''),'[^0-9]','','g'))
        coalesce(nullif(trim(customer_name),''),'Customer'),
-       regexp_replace(coalesce(customer_phone,''),'\\D','','g'),
+       regexp_replace(coalesce(customer_phone,''),'[^0-9]','','g'),
        null,
-       min(created_at) over (partition by regexp_replace(coalesce(customer_phone,''),'\\D','','g')),
-       max(created_at) over (partition by regexp_replace(coalesce(customer_phone,''),'\\D','','g')),
-       count(*) over (partition by regexp_replace(coalesce(customer_phone,''),'\\D','','g')),
-       sum(total) over (partition by regexp_replace(coalesce(customer_phone,''),'\\D','','g'))
+       min(created_at) over (partition by regexp_replace(coalesce(customer_phone,''),'[^0-9]','','g')),
+       max(created_at) over (partition by regexp_replace(coalesce(customer_phone,''),'[^0-9]','','g')),
+       count(*) over (partition by regexp_replace(coalesce(customer_phone,''),'[^0-9]','','g')),
+       sum(total) over (partition by regexp_replace(coalesce(customer_phone,''),'[^0-9]','','g'))
 from public.orders
-where length(regexp_replace(coalesce(customer_phone,''),'\\D','','g')) >= 7
-order by regexp_replace(coalesce(customer_phone,''),'\\D','','g'), created_at desc
+where length(regexp_replace(coalesce(customer_phone,''),'[^0-9]','','g')) >= 7
+order by regexp_replace(coalesce(customer_phone,''),'[^0-9]','','g'), created_at desc
 on conflict(phone) do nothing;
 update public.orders o set customer_id=c.id
 from public.customers c
 where o.customer_id is null
-and regexp_replace(coalesce(o.customer_phone,''),'\\D','','g')=c.phone;
+and regexp_replace(coalesce(o.customer_phone,''),'[^0-9]','','g')=c.phone;
 
 create table if not exists public.discounts (
  id uuid primary key default gen_random_uuid(),
