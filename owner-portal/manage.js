@@ -10,10 +10,45 @@ async function isOwner() {
 
 async function loadOrders() {
   const { data, error } = await supabaseClient.from("orders")
-    .select("id, order_number, customer_name, customer_phone, delivery_address, items, total, status, created_at, stock_deducted, stock_restocked_at")
+    .select("id, order_number, customer_name, customer_phone, delivery_address, items, total, status, created_at, stock_deducted, stock_restocked_at, payment_status, delivery_status, delivery_notes, paid_at")
     .order("created_at", { ascending: false }).limit(100);
   if (error) throw error;
   return data || [];
+}
+
+async function loadOrderPayments(orderIds) {
+  if (!orderIds.length) return {};
+  const { data, error } = await supabaseClient.from("payments")
+    .select("id,order_id,amount,method,status,reference,notes,recorded_at,verified_at")
+    .in("order_id", orderIds).order("recorded_at", { ascending: false });
+  if (error) throw error;
+  return (data || []).reduce((map, payment) => {
+    (map[payment.order_id] ||= []).push(payment);
+    return map;
+  }, {});
+}
+
+async function updateOrderDelivery(id, delivery_status, delivery_notes) {
+  const { error } = await supabaseClient.from("orders")
+    .update({ delivery_status, delivery_notes, updated_at: new Date().toISOString() }).eq("id", id);
+  if (error) throw error;
+}
+
+async function addOrderPayment(orderId, amount, method, reference) {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  const { error } = await supabaseClient.from("payments").insert({
+    order_id: orderId, amount, method, reference: reference || null,
+    status: "pending", recorded_by: user.id
+  });
+  if (error) throw error;
+}
+
+async function verifyOrderPayment(paymentId, status) {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  const { error } = await supabaseClient.from("payments").update({
+    status, verified_by: user.id, verified_at: new Date().toISOString()
+  }).eq("id", paymentId);
+  if (error) throw error;
 }
 
 async function updateOrderStatus(id, status) {
@@ -67,6 +102,7 @@ async function renderOrders() {
   const restockButton = document.getElementById("restock-selected-btn");
   try {
     const orders = await loadOrders();
+    const paymentsByOrder = await loadOrderPayments(orders.map(order => order.id));
     status.textContent = orders.length ? `Showing ${orders.length} most recent order${orders.length === 1 ? "" : "s"}` : "No recorded orders yet.";
     container.innerHTML = "";
     if (restockButton) restockButton.disabled = true;
@@ -88,6 +124,72 @@ async function renderOrders() {
       const address = document.createElement("p");
       address.textContent = order.delivery_address;
       card.append(customer, address, renderOrderItems(order.items));
+
+      const paymentBox = document.createElement("div");
+      paymentBox.className = "order-payment-box";
+      const paymentHeading = document.createElement("strong");
+      paymentHeading.textContent = "Payment · " + (order.payment_status || "unpaid").replaceAll("_", " ");
+      paymentBox.appendChild(paymentHeading);
+      const orderPayments = paymentsByOrder[order.id] || [];
+      orderPayments.forEach(payment => {
+        const row = document.createElement("div");
+        row.className = "order-payment-row";
+        const detail = document.createElement("span");
+        detail.textContent = "₦" + Number(payment.amount).toLocaleString("en-NG") + " · " + payment.method.replaceAll("_", " ") + " · " + payment.status + (payment.reference ? " · " + payment.reference : "");
+        row.appendChild(detail);
+        if (["owner","manager","finance_staff"].includes(CURRENT_STAFF_PROFILE?.role) && payment.status === "pending") {
+          const verify = document.createElement("button");
+          verify.type = "button"; verify.className = "btn btn-primary btn-small"; verify.textContent = "Verify";
+          verify.addEventListener("click", async () => {
+            verify.disabled = true;
+            try { await verifyOrderPayment(payment.id, "verified"); await renderOrders(); }
+            catch(error) { status.textContent = "Could not verify payment: " + error.message; verify.disabled = false; }
+          });
+          const reject = document.createElement("button");
+          reject.type = "button"; reject.className = "btn btn-light btn-small"; reject.textContent = "Reject";
+          reject.addEventListener("click", async () => {
+            reject.disabled = true;
+            try { await verifyOrderPayment(payment.id, "rejected"); await renderOrders(); }
+            catch(error) { status.textContent = "Could not reject payment: " + error.message; reject.disabled = false; }
+          });
+          row.append(verify,reject);
+        }
+        paymentBox.appendChild(row);
+      });
+      if (["owner","manager","orders_staff"].includes(CURRENT_STAFF_PROFILE?.role)) {
+        const paymentForm = document.createElement("form");
+        paymentForm.className = "order-payment-form";
+        const amount = document.createElement("input"); amount.type = "number"; amount.min = "1"; amount.step = "0.01"; amount.required = true; amount.placeholder = "Amount received (₦)";
+        const method = document.createElement("select");
+        [["bank_transfer","Bank transfer"],["cash","Cash"],["other","Other"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;method.appendChild(option);});
+        const reference = document.createElement("input"); reference.type = "text"; reference.maxLength = 120; reference.placeholder = "Transfer reference (optional)";
+        const submit = document.createElement("button"); submit.type = "submit"; submit.className = "btn btn-outline btn-small"; submit.textContent = "Record payment";
+        paymentForm.append(amount,method,reference,submit);
+        paymentForm.addEventListener("submit", async event => {
+          event.preventDefault(); submit.disabled = true;
+          try { await addOrderPayment(order.id, Number(amount.value), method.value, reference.value.trim()); await renderOrders(); }
+          catch(error) { status.textContent = "Could not record payment: " + error.message; submit.disabled = false; }
+        });
+        paymentBox.appendChild(paymentForm);
+      }
+      card.appendChild(paymentBox);
+
+      const deliveryBox = document.createElement("div");
+      deliveryBox.className = "order-delivery-box";
+      const deliveryHeading = document.createElement("strong");
+      deliveryHeading.textContent = "Manual delivery · " + (order.delivery_status || "not_arranged").replaceAll("_"," ");
+      deliveryBox.appendChild(deliveryHeading);
+      if (["owner","manager","orders_staff"].includes(CURRENT_STAFF_PROFILE?.role)) {
+        const deliveryForm = document.createElement("form"); deliveryForm.className = "order-delivery-form";
+        const delivery = document.createElement("select");
+        [["not_arranged","Not arranged"],["arranged","Arranged"],["dispatched","Dispatched"],["delivered","Delivered"],["failed","Failed"],["returned","Returned"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;option.selected=(order.delivery_status||"not_arranged")===value;delivery.appendChild(option);});
+        const notes = document.createElement("input"); notes.type="text"; notes.maxLength=500; notes.placeholder="Delivery note"; notes.value=order.delivery_notes||"";
+        const saveDelivery=document.createElement("button");saveDelivery.type="submit";saveDelivery.className="btn btn-outline btn-small";saveDelivery.textContent="Save delivery";
+        deliveryForm.append(delivery,notes,saveDelivery);
+        deliveryForm.addEventListener("submit",async event=>{event.preventDefault();saveDelivery.disabled=true;try{await updateOrderDelivery(order.id,delivery.value,notes.value.trim());await renderOrders();}catch(error){status.textContent="Could not update delivery: "+error.message;saveDelivery.disabled=false;}});
+        deliveryBox.appendChild(deliveryForm);
+      }
+      card.appendChild(deliveryBox);
 
       const total = document.createElement("strong");
       total.textContent = "₦" + Number(order.total || 0).toLocaleString("en-NG");
@@ -208,7 +310,7 @@ async function openDashboard() {
   await renderOrders();
   if (["owner","manager","content_staff"].includes(CURRENT_STAFF_PROFILE?.role)) await renderReviews();
   else { document.getElementById("reviews-section")?.setAttribute("hidden",""); document.getElementById("reviews-status").textContent="Your role does not include review moderation."; }
-  if (!["owner","manager","inventory_staff"].includes(CURRENT_STAFF_PROFILE?.role)) document.getElementById("restock-selected-btn")?.setAttribute("hidden","");
+  if (!["owner","manager"].includes(CURRENT_STAFF_PROFILE?.role)) document.getElementById("restock-selected-btn")?.setAttribute("hidden","");
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
