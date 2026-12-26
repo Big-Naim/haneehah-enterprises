@@ -773,3 +773,14 @@ footer .logo { color: white; }
   .footer-brand { grid-column: 1 / -1; }
   .footer-bottom { right: 5%; left: 5%; bottom: 22px; }
 }
+
+/* Order management */
+.orders-toolbar,.order-card-heading,.order-card-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.orders-toolbar p{margin:0}
+.order-card{margin:14px 0}
+.order-card-heading span,.order-stock-note{font-size:.88rem;color:var(--muted,#667085)}
+.order-items-list{padding-left:20px;margin:10px 0}
+.order-restock-select{display:flex;align-items:center;gap:8px;margin:12px 0}
+.order-restock-select input{width:18px;height:18px}
+.order-card-controls{margin-top:12px}
+.order-card-controls select{max-width:220px}
