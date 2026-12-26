@@ -203,7 +203,7 @@ async function renderOrders() {
       else stockNote.textContent = "Historical order — inventory was not adjusted when it was placed";
       card.appendChild(stockNote);
 
-      if (canRestock) {
+      if (canRestock && ["owner","manager"].includes(CURRENT_STAFF_PROFILE?.role)) {
         const selectLabel = document.createElement("label");
         selectLabel.className = "order-restock-select";
         const checkbox = document.createElement("input");
@@ -215,25 +215,27 @@ async function renderOrders() {
         card.appendChild(selectLabel);
       }
 
-      const controls = document.createElement("div");
-      controls.className = "order-card-controls";
-      const select = document.createElement("select");
-      select.setAttribute("aria-label", `Status for ${order.order_number}`);
-      ["pending_whatsapp", "confirmed", "processing", "completed", "cancelled"].forEach((value) => {
-        const option = document.createElement("option");
-        option.value = value;
-        option.textContent = value.replaceAll("_", " ");
-        option.selected = order.status === value;
-        select.appendChild(option);
-      });
-      select.addEventListener("change", async () => {
-        select.disabled = true;
-        try { await updateOrderStatus(order.id, select.value); }
-        catch (error) { status.textContent = "Could not update order: " + error.message; }
-        finally { select.disabled = false; }
-      });
-      controls.appendChild(select);
-      card.appendChild(controls);
+      if (["owner","manager","orders_staff"].includes(CURRENT_STAFF_PROFILE?.role)) {
+        const controls = document.createElement("div");
+        controls.className = "order-card-controls";
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", `Status for ${order.order_number}`);
+        ["pending_whatsapp", "confirmed", "processing", "completed", "cancelled"].forEach((value) => {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = value.replaceAll("_", " ");
+          option.selected = order.status === value;
+          select.appendChild(option);
+        });
+        select.addEventListener("change", async () => {
+          select.disabled = true;
+          try { await updateOrderStatus(order.id, select.value); }
+          catch (error) { status.textContent = "Could not update order: " + error.message; }
+          finally { select.disabled = false; }
+        });
+        controls.appendChild(select);
+        card.appendChild(controls);
+      }
       container.appendChild(card);
     });
     updateRestockButton();
