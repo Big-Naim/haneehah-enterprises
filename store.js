@@ -396,6 +396,11 @@ async function submitOrder(order) {
     p_order: order
   });
   if (error) throw new Error("Could not record this order. " + error.message);
+  // The database has atomically changed stock. Discard the browser's stale catalogue
+  // so the next cart/catalogue load fetches the new inventory values.
+  cachedProducts = null;
+  productsRequest = null;
+  localStorage.removeItem(STORE_KEYS.PRODUCTS);
   return data;
 }
 
