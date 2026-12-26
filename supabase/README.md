@@ -16,6 +16,8 @@ The following migrations are applied to production:
 - `20261226205151_expand_admin_activity_audit_coverage`
 - `20261226205224_restrict_order_payment_status_to_payment_trigger`
 - `20261226205230_require_order_permission_for_bulk_restock`
+- `20261226205330_add_permission_checked_inventory_adjustment_rpc`
+- `20261226205342_limit_content_staff_to_storefront_content`
 
 The original project predated migration tracking. These are the first tracked production migrations; do not run a blind `db push` or migration repair against this project. First compare the live schema and migration history.
 
@@ -25,7 +27,7 @@ The original project predated migration tracking. These are the first tracked pr
 - `manager`: operational management, excluding staff administration.
 - `orders_staff`: orders, payment recording, delivery updates and customer lookup.
 - `inventory_staff`: inventory operations and restocking.
-- `content_staff`: products, homepage, store policies and reviews.
+- `content_staff`: homepage, store policies and reviews; product catalogue is read-only.
 - `finance_staff`: payment verification and financial reporting.
 
 Authorization is checked in Postgres through `private.has_permission(text)` and RLS. Frontend visibility is only a convenience, never the security boundary. Staff profiles live in `public.staff_profiles`; do not trust `user_metadata` for permissions.
@@ -36,7 +38,9 @@ Authorization is checked in Postgres through `private.has_permission(text)` and 
 - Payment status on an order is recalculated from verified payment records.
 - Supported methods: bank transfer, cash, other.
 - Delivery progress is tracked on `public.orders.delivery_status`; fulfilment is managed manually.
-- Inventory movements and activity events are recorded in `public.inventory_movements` and `public.activity_logs`.
+- Inventory adjustments use the permission-checked `public.adjust_inventory(jsonb)` RPC and are recorded in `public.inventory_movements`.
+- Order placement and restocking add inventory movement records; activity events are recorded in `public.activity_logs`.
+- The order management page records manual payment entries, supports payment verification by managers/finance, and tracks manual delivery status.
 
 ## Staff invitations
 
