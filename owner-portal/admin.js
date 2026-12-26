@@ -245,15 +245,53 @@ function applyInventoryTable(products) {
 
 async function saveInventory() {
   const button = document.getElementById("save-inventory-btn");
-  const products = getProducts();
-  applyInventoryTable(products);
   button.disabled = true;
   button.textContent = "Saving...";
   try {
-    await saveProductsRemote(products);
-    renderInventoryTable(products);
+    const before = await loadProducts();
+    const products = JSON.parse(JSON.stringify(before));
+    applyInventoryTable(products);
+    const changes = [];
+    products.forEach(product => {
+      const previous = before.find(item => item.id === product.id);
+      const variants = Array.isArray(product.variant_inventory) ? product.variant_inventory : [];
+      if (variants.length) {
+        variants.forEach(item => {
+          const old = (previous?.variant_inventory || []).find(candidate =>
+            candidate.attributes?.size === item.attributes?.size &&
+            candidate.attributes?.variant === item.attributes?.variant
+          );
+          if (Number(old?.stock || 0) !== Number(item.stock || 0)) {
+            changes.push({
+              product_id: product.id,
+              size: item.attributes?.size || "",
+              variant: item.attributes?.variant || "",
+              stock: Number(item.stock || 0),
+              reason: "Manual stock adjustment from admin"
+            });
+          }
+        });
+      } else if (Number(previous?.stock || 0) !== Number(product.stock || 0)) {
+        changes.push({
+          product_id: product.id,
+          stock: Number(product.stock || 0),
+          reason: "Manual stock adjustment from admin"
+        });
+      }
+    });
+    if (!changes.length) {
+      showToast("No inventory changes to save");
+      return;
+    }
+    const { error } = await supabaseClient.rpc("adjust_inventory", { p_changes: changes });
+    if (error) throw error;
+    const refreshed = await supabaseClient.from("products").select(PRODUCT_FIELDS).order("created_at", { ascending: true });
+    if (refreshed.error) throw refreshed.error;
+    saveProducts(normalizeProducts(refreshed.data));
+    const current = getProducts();
+    renderInventoryTable(current);
     await renderAdminList();
-    showToast("Inventory saved");
+    showToast("Inventory saved and movement history recorded");
   } catch (error) {
     showToast("Could not save inventory: " + error.message);
   } finally {
