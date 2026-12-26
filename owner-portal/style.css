@@ -784,3 +784,10 @@ footer .logo { color: white; }
 .order-restock-select input{width:18px;height:18px}
 .order-card-controls{margin-top:12px}
 .order-card-controls select{max-width:220px}
+
+/* Manual payment and delivery controls in order cards */
+.order-payment-box,.order-delivery-box{margin-top:14px;padding:14px;border:1px solid #e6eae4;border-radius:10px;background:#fbfcfa}
+.order-payment-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid #edf0eb;font-size:.9rem}
+.order-payment-form,.order-delivery-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.order-payment-form input,.order-payment-form select,.order-delivery-form input,.order-delivery-form select{min-width:130px;flex:1;padding:10px;border:1px solid #d8ddd6;border-radius:7px;font:inherit;background:#fff}
+.order-payment-form button,.order-delivery-form button{white-space:nowrap}
