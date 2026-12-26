@@ -1,9 +1,9 @@
-const OWNER_USER_ID = "5f20ebe5-3441-4a5d-98d2-40490303221c";
-
 async function isOwner() {
   if (!supabaseClient) return false;
-  const { data } = await supabaseClient.auth.getSession();
-  return data.session?.user?.id === OWNER_USER_ID;
+  const {data:{user},error}=await supabaseClient.auth.getUser();
+  if(error||!user)return false;
+  const {data:profile}=await supabaseClient.from("staff_profiles").select("role,is_active").eq("user_id",user.id).maybeSingle();
+  return !!profile?.is_active && ["owner","manager"].includes(profile.role);
 }
 
 async function openDashboard() {
@@ -31,13 +31,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     event.preventDefault();
     const errorElement = document.getElementById("login-error");
     const result = await supabaseClient.auth.signInWithPassword({
-      email: window.SUPABASE_CONFIG.adminEmail,
+      email: document.getElementById("admin-email").value.trim(),
       password: document.getElementById("admin-password").value
     });
-    if (result.error || result.data.user?.id !== OWNER_USER_ID) {
+    if (result.error || !(await isOwner())) {
       if (!result.error) await supabaseClient.auth.signOut({ scope: "local" });
       errorElement.hidden = false;
-      errorElement.textContent = result.error?.message || "This account is not authorised.";
+      errorElement.textContent = result.error?.message || "This account does not have policy-management access.";
       return;
     }
     await openDashboard();
