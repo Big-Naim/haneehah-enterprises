@@ -20,6 +20,12 @@ create table if not exists public.orders (
     created_at timestamptz not null default now()
 );
 
+alter table public.orders
+add column if not exists stock_deducted boolean not null default false;
+
+alter table public.orders
+add column if not exists stock_restocked_at timestamptz;
+
 create table if not exists public.reviews (
     id uuid primary key default gen_random_uuid(),
     product_id text,
