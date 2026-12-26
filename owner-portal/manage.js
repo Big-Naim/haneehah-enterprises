@@ -1,9 +1,11 @@
-const OWNER_USER_ID = "5f20ebe5-3441-4a5d-98d2-40490303221c";
-
+let CURRENT_STAFF_PROFILE = null;
 async function isOwner() {
   if (!supabaseClient) return false;
-  const { data } = await supabaseClient.auth.getSession();
-  return data.session?.user?.id === OWNER_USER_ID;
+  const { data:{user}, error } = await supabaseClient.auth.getUser();
+  if(error||!user)return false;
+  const {data:profile}=await supabaseClient.from("staff_profiles").select("user_id,role,is_active").eq("user_id",user.id).maybeSingle();
+  CURRENT_STAFF_PROFILE=profile;
+  return !!profile?.is_active;
 }
 
 async function loadOrders() {
@@ -203,7 +205,10 @@ async function renderReviews() {
 async function openDashboard() {
   document.getElementById("login-screen").hidden = true;
   document.getElementById("dashboard").hidden = false;
-  await Promise.all([renderOrders(), renderReviews()]);
+  await renderOrders();
+  if (["owner","manager","content_staff"].includes(CURRENT_STAFF_PROFILE?.role)) await renderReviews();
+  else { document.getElementById("reviews-section")?.setAttribute("hidden",""); document.getElementById("reviews-status").textContent="Your role does not include review moderation."; }
+  if (!["owner","manager","inventory_staff"].includes(CURRENT_STAFF_PROFILE?.role)) document.getElementById("restock-selected-btn")?.setAttribute("hidden","");
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -212,13 +217,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     event.preventDefault();
     const errorElement = document.getElementById("login-error");
     const result = await supabaseClient.auth.signInWithPassword({
-      email: window.SUPABASE_CONFIG.adminEmail,
+      email: document.getElementById("admin-email").value.trim(),
       password: document.getElementById("admin-password").value
     });
-    if (result.error || result.data.user?.id !== OWNER_USER_ID) {
+    if (result.error || !(await isOwner())) {
       if (!result.error) await supabaseClient.auth.signOut({ scope: "local" });
       errorElement.hidden = false;
-      errorElement.textContent = result.error?.message || "This account is not authorised.";
+      errorElement.textContent = result.error?.message || "This account has no active staff access.";
       return;
     }
     await openDashboard();
