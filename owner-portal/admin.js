@@ -544,6 +544,9 @@ async function initDashboard() {
   legacyLocalProducts = getProducts();
 
   const role = CURRENT_STAFF_PROFILE?.role || "";
+  if (role === "content_staff") {
+    document.querySelectorAll('a[href="manage.html"]').forEach(link => { link.textContent = "Reviews"; });
+  }
   const canManageProducts = ["owner","manager"].includes(role);
   const canManageInventory = ["owner","manager","inventory_staff"].includes(role);
   document.querySelectorAll('[data-owner-view="goods"]').forEach(el => { if (!canManageProducts) el.hidden = true; });
