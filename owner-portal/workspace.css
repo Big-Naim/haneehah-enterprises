@@ -10,3 +10,10 @@
 .legacy-nav .nav-link{font-size:13px;padding:9px 12px;text-decoration:none}
 .sidebar-caption{font-size:11px;color:var(--muted);padding:4px 5px}
 .sidebar-bottom{flex-shrink:0}
+
+/* Embedded legacy operations share the unified workspace shell. */
+.embedded-tool{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:72vh;box-shadow:var(--shadow)}
+.embedded-tool iframe{display:block;width:100%;height:78vh;min-height:680px;border:0;background:#fff}
+.legacy-nav .nav-link{width:100%;text-align:left;cursor:pointer;background:transparent;border:0;color:inherit;font:inherit}
+.legacy-nav .nav-link.active{background:#eaf1eb;color:var(--green);font-weight:700}
+@media(max-width:760px){.embedded-tool iframe{height:76vh;min-height:620px}}
