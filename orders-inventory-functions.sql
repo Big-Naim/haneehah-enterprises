@@ -179,7 +179,7 @@ $function$
 
 revoke all on function public.create_order_and_deduct_inventory(jsonb) from public;
 revoke all on function public.create_order_and_deduct_inventory(jsonb) from anon, authenticated;
-grant execute on function public.create_order_and_deduct_inventory(jsonb) to anon, authenticated;
+grant execute on function public.create_order_and_deduct_inventory(jsonb) to anon;
 
 CREATE OR REPLACE FUNCTION public.restock_orders(p_order_ids uuid[])
  RETURNS integer
