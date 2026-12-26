@@ -306,8 +306,14 @@ async function renderReviews() {
 async function openDashboard() {
   document.getElementById("login-screen").hidden = true;
   document.getElementById("dashboard").hidden = false;
-  await renderOrders();
-  if (["owner","manager","content_staff"].includes(CURRENT_STAFF_PROFILE?.role)) await renderReviews();
+  const role = CURRENT_STAFF_PROFILE?.role;
+  const canViewOrders = ["owner","manager","orders_staff","finance_staff"].includes(role);
+  const ordersSection = document.getElementById("orders-section");
+  if (ordersSection) ordersSection.hidden = !canViewOrders;
+  const heading = document.querySelector(".section-heading h1");
+  if (heading && role === "content_staff") heading.textContent = "Reviews";
+  if (canViewOrders) await renderOrders();
+  if (["owner","manager","content_staff"].includes(role)) await renderReviews();
   else { document.getElementById("reviews-section")?.setAttribute("hidden",""); document.getElementById("reviews-status").textContent="Your role does not include review moderation."; }
   if (!["owner","manager"].includes(CURRENT_STAFF_PROFILE?.role)) document.getElementById("restock-selected-btn")?.setAttribute("hidden","");
 }
