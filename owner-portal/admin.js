@@ -4,13 +4,25 @@
 let legacyLocalProducts = [];
 let pendingProductImage = null;
 
-// Frontend convenience check only. Supabase RLS remains the actual security boundary.
-const OWNER_USER_ID = "5f20ebe5-3441-4a5d-98d2-40490303221c";
+// The signed-in profile is a convenience for rendering. Supabase RLS is the authority.
+let CURRENT_STAFF_PROFILE = null;
+
+async function getCurrentStaffProfile() {
+  if (!supabaseClient) return null;
+  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  if (userError || !userData.user) return null;
+  const { data: profile, error } = await supabaseClient
+    .from("staff_profiles")
+    .select("user_id,full_name,role,is_active")
+    .eq("user_id", userData.user.id)
+    .maybeSingle();
+  if (error || !profile || !profile.is_active) return null;
+  CURRENT_STAFF_PROFILE = profile;
+  return profile;
+}
 
 async function isAuthed() {
-  if (!supabaseClient) return false;
-  const { data, error } = await supabaseClient.auth.getUser();
-  return !error && data.user?.id === OWNER_USER_ID;
+  return !!(await getCurrentStaffProfile());
 }
 
 function showToast(message) {
@@ -722,14 +734,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const email = document.getElementById("admin-email").value.trim();
     const value = document.getElementById("admin-password").value;
     let valid = false;
-    if (supabaseClient && window.SUPABASE_CONFIG.adminEmail) {
-      const result = await supabaseClient.auth.signInWithPassword({ email: window.SUPABASE_CONFIG.adminEmail, password: value });
-      valid = !result.error && result.data.user?.id === OWNER_USER_ID;
+    if (supabaseClient) {
+      const result = await supabaseClient.auth.signInWithPassword({ email, password: value });
+      if (!result.error) {
+        const profile = await getCurrentStaffProfile();
+        valid = !!profile;
+        if (!valid) await supabaseClient.auth.signOut({ scope: "local" });
+      }
       if (!valid) {
-        if (!result.error) await supabaseClient.auth.signOut({ scope: "local" });
-        document.getElementById("login-error").textContent = result.error?.message || "This account is not authorised to manage this store.";
+        document.getElementById("login-error").textContent = result.error?.message || "This account has no active Haneehah staff access.";
       }
     }
     if (valid) {
