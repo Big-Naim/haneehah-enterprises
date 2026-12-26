@@ -198,7 +198,7 @@ declare
   v_new_stock integer;
   v_count integer := 0;
 begin
-  if (select auth.uid()) is distinct from '5f20ebe5-3441-4a5d-98d2-40490303221c'::uuid then
+  if not private.has_permission('inventory.manage') then
     raise exception 'Only the store owner can restock orders.';
   end if;
 
