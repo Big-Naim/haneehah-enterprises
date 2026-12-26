@@ -15,6 +15,8 @@ create table if not exists public.orders (
     items jsonb not null default '[]'::jsonb,
     total numeric(12,2) not null default 0,
     status text not null default 'pending_whatsapp' check (status in ('pending_whatsapp', 'confirmed', 'processing', 'completed', 'cancelled')),
+    stock_deducted boolean not null default false,
+    stock_restocked_at timestamptz,
     created_at timestamptz not null default now()
 );
 
@@ -69,10 +71,10 @@ create policy "Public can read commerce pages"
 on public.commerce_pages for select to anon, authenticated
 using (true);
 
+-- Customers must submit through create_order_and_deduct_inventory().
+-- Direct inserts are revoked so every new order also updates stock atomically.
 drop policy if exists "Customers can submit orders" on public.orders;
-create policy "Customers can submit orders"
-on public.orders for insert to anon, authenticated
-with check (status = 'pending_whatsapp');
+revoke insert on table public.orders from anon, authenticated;
 
 -- Add product columns if not present
 alter table public.products
