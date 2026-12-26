@@ -783,6 +783,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const isMainDashboard = !!document.getElementById("product-form");
 
   const openDashboard = async () => {
+    if (isMainDashboard && new URLSearchParams(window.location.search).get("embed") !== "1") {
+      window.location.replace("workspace.html");
+      return;
+    }
     loginScreen.hidden = true;
     dashboard.hidden = false;
     await initDashboard();
