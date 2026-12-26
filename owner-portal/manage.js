@@ -44,10 +44,7 @@ async function addOrderPayment(orderId, amount, method, reference) {
 }
 
 async function verifyOrderPayment(paymentId, status) {
-  const { data: { user } } = await supabaseClient.auth.getUser();
-  const { error } = await supabaseClient.from("payments").update({
-    status, verified_by: user.id, verified_at: new Date().toISOString()
-  }).eq("id", paymentId);
+  const { error } = await supabaseClient.from("payments").update({ status }).eq("id", paymentId);
   if (error) throw error;
 }
 
