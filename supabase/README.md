@@ -1,0 +1,54 @@
+# Haneehah Supabase backend
+
+Production project: `Haneehah-store` (`bwcvdkiyxgblccaddqlf`, eu-west-1).
+
+## Current admin foundation
+
+The following migrations are applied to production:
+
+- `20261226204732_haneehah_admin_foundation_rbac_payments_inventory`
+- `20261226204819_staff_profile_email_and_owner_management_grants`
+- `20261226204914_allow_inventory_staff_to_restock_orders`
+- `20261226204926_haneehah_order_payment_inventory_audit_triggers`
+- `20261226204931_fix_payment_status_trigger_return`
+- `20261226204951_tighten_staff_rls_and_index_admin_tables`
+- `20261226205000_consolidate_review_read_policy`
+
+The original project predated migration tracking. These are the first tracked production migrations; do not run a blind `db push` or migration repair against this project. First compare the live schema and migration history.
+
+## Roles
+
+- `owner`: full access; can invite staff and change roles.
+- `manager`: operational management, excluding staff administration.
+- `orders_staff`: orders, payment recording, delivery updates and customer lookup.
+- `inventory_staff`: inventory operations and restocking.
+- `content_staff`: products, homepage, store policies and reviews.
+- `finance_staff`: payment verification and financial reporting.
+
+Authorization is checked in Postgres through `private.has_permission(text)` and RLS. Frontend visibility is only a convenience, never the security boundary. Staff profiles live in `public.staff_profiles`; do not trust `user_metadata` for permissions.
+
+## Manual payments and delivery
+
+- Payment records are stored in `public.payments`.
+- Payment status on an order is recalculated from verified payment records.
+- Supported methods: bank transfer, cash, other.
+- Delivery progress is tracked on `public.orders.delivery_status`; fulfilment is managed manually.
+- Inventory movements and activity events are recorded in `public.inventory_movements` and `public.activity_logs`.
+
+## Staff invitations
+
+The owner-only Edge Function is deployed as `invite-staff`. Source: `supabase/functions/invite-staff/index.ts`.
+
+Before sending the first invitation, add this exact URL to Supabase Dashboard → Authentication → URL Configuration → Redirect URLs:
+
+`https://haneehah-owner-portal.vercel.app/accept-invite.html`
+
+The Edge Function uses the Supabase server-side service-role secret from the Edge Function environment. Never put that secret in a browser file or GitHub.
+
+## Important operational notes
+
+- Do not grant staff direct access to service-role credentials.
+- Keep `private.has_permission` and privileged functions' search paths locked down.
+- The anonymous checkout function is intentionally SECURITY DEFINER because it performs a single atomic stock deduction + order insert. The authenticated restock function is SECURITY DEFINER but checks `private.has_permission('inventory.manage')` before acting. These intentional exceptions are flagged by the Security Advisor and must remain tightly scoped.
+- Existing orders created before inventory movement tracking are not backfilled automatically.
+- Before future schema changes, take a backup and add a reviewed migration file to source control.
