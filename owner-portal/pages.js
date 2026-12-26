@@ -3,7 +3,7 @@ async function isOwner() {
   const {data:{user},error}=await supabaseClient.auth.getUser();
   if(error||!user)return false;
   const {data:profile}=await supabaseClient.from("staff_profiles").select("role,is_active").eq("user_id",user.id).maybeSingle();
-  return !!profile?.is_active && ["owner","manager"].includes(profile.role);
+  return !!profile?.is_active && ["owner","manager","content_staff"].includes(profile.role);
 }
 
 async function openDashboard() {
