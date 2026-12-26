@@ -18,6 +18,7 @@ The following migrations are applied to production:
 - `20261226205230_require_order_permission_for_bulk_restock`
 - `20261226205330_add_permission_checked_inventory_adjustment_rpc`
 - `20261226205342_limit_content_staff_to_storefront_content`
+- `20261226205422_apply_staff_permissions_to_storage_uploads`
 
 The original project predated migration tracking. These are the first tracked production migrations; do not run a blind `db push` or migration repair against this project. First compare the live schema and migration history.
 
@@ -43,6 +44,8 @@ Authorization is checked in Postgres through `private.has_permission(text)` and 
 - The order management page records manual payment entries, supports payment verification by managers/finance, and tracks manual delivery status.
 
 ## Staff invitations
+
+Inventory staff adjust stock only through `public.adjust_inventory(jsonb)`, which checks the inventory permission and writes a movement ledger entry. Restocking selected orders additionally requires order-update permission.
 
 The owner-only Edge Function is deployed as `invite-staff`. Source: `supabase/functions/invite-staff/index.ts`.
 
