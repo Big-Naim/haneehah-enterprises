@@ -394,9 +394,7 @@ async function submitOrder(order) {
   if (!supabaseClient) throw new Error("Order storage is unavailable. Please try WhatsApp again later.");
   const { data, error } = await supabaseClient
     .from("orders")
-    .insert(order)
-    .select("id, order_number")
-    .single();
+    .insert(order);
   if (error) throw new Error("Could not record this order. " + error.message);
   return data;
 }
