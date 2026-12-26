@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Staff Management | Haneehah Enterprises</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.staff-page{max-width:1120px;margin:0 auto;padding:32px 5% 70px}.staff-panel{background:#fff;border:1px solid #e7e9e5;border-radius:14px;padding:22px;margin:20px 0}.staff-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.staff-grid label{display:grid;gap:7px;font-weight:600}.staff-grid input,.staff-grid select,.staff-row select{width:100%;padding:12px;border:1px solid #d8ddd6;border-radius:8px;font:inherit}.staff-table-wrap{overflow-x:auto}.staff-table{width:100%;border-collapse:collapse;min-width:650px}.staff-table th,.staff-table td{text-align:left;padding:13px 10px;border-bottom:1px solid #edf0eb}.staff-table th{font-size:.82rem;color:#68736a}.staff-row-actions{display:flex;gap:8px;align-items:center}.staff-status{display:inline-block;padding:4px 9px;border-radius:20px;background:#eaf5ed;color:#23633a;font-size:.8rem}.staff-status.inactive{background:#f5eeee;color:#8a3434}.staff-note{color:#68736a;font-size:.92rem}.staff-error{color:#a12d2d}.staff-success{color:#23633a}@media(max-width:650px){.staff-grid{grid-template-columns:1fr}.staff-panel{padding:16px}}
+</style>
+</head>
+<body>
+<header class="site-header">
+<a class="logo" href="index.html"><img class="logo-image" src="https://haneehah-enterprises.vercel.app/assets/haneehah-logo-transparent.png" alt=""><span class="logo-name">HANEEHAH <small>ENTERPRISES</small></span></a>
+<nav class="nav"><a href="index.html">Dashboard</a><a href="manage.html">Orders</a><a href="https://haneehah-enterprises.vercel.app">Storefront</a></nav>
+</header>
+<main class="staff-page">
+<div class="section-heading"><p class="eyebrow">TEAM ACCESS</p><h1>Staff management</h1><p>Invite team members and control what they can access. Only the store owner can manage staff accounts.</p></div>
+<section class="staff-panel" id="staff-access-denied" hidden><h2>Owner access required</h2><p>Your account does not have permission to manage staff.</p><a class="btn btn-outline" href="index.html">Return to dashboard</a></section>
+<div id="staff-content" hidden>
+<section class="staff-panel">
+<h2>Invite a team member</h2>
+<p class="staff-note">They will receive a Supabase invitation email and set their own password. Owner access cannot be assigned here.</p>
+<form id="staff-invite-form" class="staff-grid">
+<label>Full name<input id="staff-name" maxlength="120" required placeholder="Staff member's name"></label>
+<label>Email address<input id="staff-email" type="email" maxlength="254" required placeholder="name@example.com"></label>
+<label>Role<select id="staff-role" required>
+<option value="manager">Manager — operations and oversight</option>
+<option value="orders_staff">Order staff — orders, payments received, delivery updates</option>
+<option value="inventory_staff">Inventory staff — stock visibility and stock tasks</option>
+<option value="content_staff">Content staff — products, homepage and reviews</option>
+<option value="finance_staff">Finance staff — payments and reports</option>
+</select></label>
+<div style="display:flex;align-items:end"><button class="btn btn-primary" id="staff-invite-submit" type="submit">Send invitation</button></div>
+</form>
+<p id="staff-invite-message" class="staff-note" aria-live="polite"></p>
+</section>
+<section class="staff-panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2>Team members</h2><p class="staff-note">Change roles or suspend access at any time.</p></div><button class="btn btn-outline" id="staff-refresh" type="button">Refresh</button></div>
+<div class="staff-table-wrap"><table class="staff-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="staff-list"><tr><td colspan="5">Loading staff...</td></tr></tbody></table></div>
+<p id="staff-list-message" class="staff-note" aria-live="polite"></p>
+</section>
+</div>
+</main>
+<footer><p>© <span id="year"></span> Haneehah Enterprises</p><p>Staff management</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="staff.js"></script>
+</body></html>
