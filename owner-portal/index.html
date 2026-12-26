@@ -28,13 +28,17 @@
   <main>
     <section class="section admin-section" id="login-screen">
       <div class="section-heading">
-        <p class="eyebrow">OWNER ACCESS</p>
-        <h2>Sign in to manage goods</h2>
-        <p>This area is for the shop owner only.</p>
+        <p class="eyebrow">TEAM ACCESS</p>
+        <h2>Sign in to Haneehah Admin</h2>
+        <p>Use the email address and password for your invited staff or owner account.</p>
       </div>
       <form id="login-form" class="admin-login">
         <label>
-          Access Password
+          Email address
+          <input type="email" id="admin-email" required autocomplete="username">
+        </label>
+        <label>
+          Password
           <input type="password" id="admin-password" required autocomplete="current-password">
         </label>
         <button type="submit" class="btn btn-primary btn-block">Unlock Dashboard</button>
@@ -57,6 +61,7 @@
         <a class="owner-workspace-tab owner-workspace-link" href="homepage.html">Homepage Content</a>
         <a class="owner-workspace-tab owner-workspace-link" href="pages.html">Store Policies</a>
         <a class="owner-workspace-tab owner-workspace-link" href="manage.html">Orders &amp; Reviews</a>
+        <a class="owner-workspace-tab owner-workspace-link" href="staff.html" id="staff-nav-link">Staff</a>
       </nav>
 
       <div class="owner-workspace-view" id="owner-view-overview">
@@ -72,6 +77,7 @@
         <a class="btn btn-light" href="homepage.html">Edit homepage images</a>
         <a class="btn btn-light" href="pages.html">Edit store policies</a>
         <a class="btn btn-light" href="manage.html">Manage orders &amp; reviews</a>
+        <a class="btn btn-light" href="staff.html" id="staff-overview-link">Manage staff</a>
       </div>
       </div>
 
