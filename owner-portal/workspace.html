@@ -21,14 +21,14 @@
 <button class="nav-link" data-view="notifications"><span>♧</span> Notifications <i id="notification-count"></i></button>
 </nav>
 <div class="store-label legacy-label">CLASSIC STORE TOOLS</div>
-<nav class="legacy-nav" aria-label="Original store tools">
-<a class="nav-link" href="index.html"><span>⌂</span> Classic dashboard</a>
-<a class="nav-link" href="index.html#goods"><span>▣</span> Products &amp; catalogue</a>
-<a class="nav-link" href="index.html#inventory"><span>▦</span> Inventory control</a>
-<a class="nav-link" href="homepage.html"><span>▧</span> Homepage content</a>
-<a class="nav-link" href="manage.html"><span>▤</span> Orders &amp; reviews</a>
-<a class="nav-link" href="pages.html"><span>¶</span> Store policies</a>
-<a class="nav-link" href="staff.html" id="legacy-staff-link"><span>♙</span> Staff management</a>
+<nav class="legacy-nav" aria-label="Store operations">
+<button class="nav-link" data-tool-page="dashboard"><span>⌂</span> Classic dashboard</button>
+<button class="nav-link" data-tool-page="catalogue"><span>▣</span> Products &amp; catalogue</button>
+<button class="nav-link" data-tool-page="inventory"><span>▦</span> Inventory control</button>
+<button class="nav-link" data-tool-page="homepage"><span>▧</span> Homepage content</button>
+<button class="nav-link" data-tool-page="orders"><span>▤</span> Orders &amp; reviews</button>
+<button class="nav-link" data-tool-page="policies"><span>¶</span> Store policies</button>
+<button class="nav-link" data-tool-page="staff" id="legacy-staff-link"><span>♙</span> Staff management</button>
 <a class="nav-link" href="https://haneehah-enterprises.vercel.app" target="_blank" rel="noopener"><span>↗</span> View storefront</a>
 </nav>
 <div class="sidebar-bottom"><span class="sidebar-caption">Unified Haneehah admin</span><button id="logout">Sign out</button></div>
@@ -36,6 +36,7 @@
 <main class="main-area">
 <header class="topbar"><button class="mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button><div><div class="eyebrow">HANEEHAH ENTERPRISES</div><h1 id="page-title">Overview</h1></div><div class="top-actions"><span id="staff-name">Staff workspace</span><button id="top-logout" class="quiet-button">Sign out</button></div></header>
 <div id="migration-warning" class="notice warning" hidden><strong>Database upgrade required.</strong> This workspace is ready, but its new modules need the reviewed migration applied to Supabase before they can read or save data. Existing storefront and admin pages remain available.</div>
+<section class="view" id="view-tools"><div class="section-toolbar"><div><h2 id="tool-title">Store tools</h2><p>Original store operations, now inside the unified admin.</p></div><button class="quiet-button" id="reload-tool">Reload section</button></div><div class="embedded-tool"><iframe id="tool-frame" title="Haneehah store management tool" loading="lazy"></iframe></div></section>
 <section class="view active" id="view-overview">
 <div class="welcome-row"><div><h2>Good business starts with a clear picture.</h2><p>Your store activity at a glance.</p></div><div class="date-pill" id="today"></div></div>
 <div class="metric-grid">
