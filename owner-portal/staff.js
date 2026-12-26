@@ -15,8 +15,7 @@ async function loadStaff(){
  $("staff-list").innerHTML="";
  for(const profile of data){
   const tr=document.createElement("tr");
-  const {data:userData}=await supabaseClient.auth.admin?.getUserById?.(profile.user_id)??{data:null};
-  const email=userData?.user?.email||"Email available in Auth";
+  const email=profile.email||"—";
   tr.innerHTML=`<td>${escapeText(profile.full_name)}</td><td>${escapeText(email)}</td><td></td><td><span class="staff-status ${profile.is_active?"":"inactive"}">${profile.is_active?"Active":"Suspended"}</span></td><td></td>`;
   const roleCell=tr.children[2];
   const roleSelect=document.createElement("select");
