@@ -3,3 +3,10 @@
 @media(max-width:1050px){.main-area{padding:0 22px 40px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid{grid-template-columns:1fr}}
 @media(max-width:760px){.sidebar{transform:translateX(-100%);transition:transform .22s ease;box-shadow:var(--shadow)}.sidebar.open{transform:translateX(0)}.main-area{margin-left:0;padding:0 15px 35px}.topbar{height:72px;gap:12px}.mobile-menu{display:block}.topbar>div:nth-child(2){margin-right:auto}.topbar h1{font-size:19px}.top-actions span{display:none}.welcome-row,.section-toolbar{align-items:flex-start}.welcome-row{flex-direction:column}.metric-grid{gap:9px}.metric{padding:14px}.metric strong{font-size:23px}.content-grid{gap:10px}.panel{padding:14px}.filters,.form-row{grid-template-columns:1fr;display:grid}.section-toolbar{flex-wrap:wrap}.section-toolbar .primary{width:100%}.date-pill{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Unified navigation: retain access to every original admin tool. */
+.legacy-label{margin-top:22px;padding-top:17px;border-top:1px solid var(--line)}
+.legacy-nav{display:grid;gap:4px;overflow-y:auto;min-height:0}
+.legacy-nav .nav-link{font-size:13px;padding:9px 12px;text-decoration:none}
+.sidebar-caption{font-size:11px;color:var(--muted);padding:4px 5px}
+.sidebar-bottom{flex-shrink:0}
