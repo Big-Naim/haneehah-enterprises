@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>My Profile | Haneehah Enterprises</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="profile.css">
+</head>
+<body class="profile-page">
+<main class="profile-shell">
+<header class="profile-top"><a class="brand" href="workspace.html">HANEEHAH<small>ENTERPRISES</small></a><a class="quiet-button" href="workspace.html">← Back to workspace</a></header>
+<section class="panel profile-card">
+<div class="panel-heading"><div><p class="eyebrow">ACCOUNT SETTINGS</p><h2>My profile</h2><p>Update your personal details and profile photo. This page is only available after signing in.</p></div></div>
+<form id="staff-profile-form" class="profile-form">
+<div class="profile-avatar-wrap"><img id="profile-avatar-preview" alt="Your profile photo" src="https://placehold.co/120x120?text=Profile"><label class="upload-label" for="profile-avatar-file">Profile photo<input id="profile-avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif"></label><small>Choose an image from your device (max 5 MB).</small></div>
+<div class="profile-fields">
+<label>Full name<input id="profile-full-name" required maxlength="120"></label>
+<label>Phone number<input id="profile-phone" type="tel" maxlength="40"></label>
+<label>Address<textarea id="profile-address" rows="3" maxlength="500"></textarea></label>
+<button class="primary" type="submit" id="save-profile">Save profile</button><p class="form-message" id="profile-message" role="status"></p>
+</div></form>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="profile.js"></script>
+</body></html>
