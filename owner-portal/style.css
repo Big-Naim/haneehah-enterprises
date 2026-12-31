@@ -794,3 +794,18 @@ footer .logo { color: white; }
 
 /* Shopify-inspired homepage theme editor, retaining Haneehah's original brand system. */
 .theme-editor-note{display:grid;gap:5px;margin:18px 0 28px;padding:16px 18px;border:1px solid rgba(6,61,43,.14);border-radius:14px;background:#f8f3e7;color:#063d2b}.theme-editor-note span{font-size:13px;color:#667169}.homepage-image-group-heading{grid-column:1/-1;display:grid;gap:3px;padding:22px 0 4px;border-bottom:1px solid rgba(6,61,43,.12);color:#063d2b}.homepage-image-group-heading span{font-size:13px;color:#667169;font-weight:400}.homepage-image-card{min-width:0}.homepage-image-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#f8f3e7}.homepage-image-card .image-upload-label{display:inline-flex;margin-top:10px;cursor:pointer}.homepage-image-card input[type=file]{max-width:100%;font-size:12px}
+
+/* Compact expandable order rows in the owner workspace */
+#orders-list .order-card{padding:12px 16px;margin:10px 0;border:1px solid var(--border,#e6e8e4);border-radius:12px;background:#fff}
+#orders-list .order-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;min-height:36px}
+#orders-list .order-card-heading strong{font-size:15px}
+#orders-list .order-card-heading span{font-size:12px;color:var(--muted,#6d756f)}
+#orders-list .order-card-heading:after{content:"⌄";font-size:18px;color:var(--muted,#6d756f);margin-left:8px}
+#orders-list .order-card.expanded .order-card-heading:after{content:"⌃"}
+#orders-list .order-card-details{display:none;padding-top:12px}
+#orders-list .order-card.expanded .order-card-details{display:block}
+#orders-list .order-restock-select{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 12px;font-size:12px;white-space:nowrap}
+#orders-list .order-card-heading{flex-wrap:wrap}
+#orders-list .order-card-details .order-payment-box,#orders-list .order-card-details .order-delivery-box{margin-top:12px}
+#orders-list .order-card:not(.expanded){min-height:58px}
+@media(max-width:640px){#orders-list .order-card{padding:10px 12px}#orders-list .order-card-heading{justify-content:flex-start}#orders-list .order-restock-select{order:3;margin-left:0;width:100%}}
