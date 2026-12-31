@@ -836,6 +836,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   const loginScreen = document.getElementById("login-screen");
   const dashboard = document.getElementById("dashboard");
   const isMainDashboard = !!document.getElementById("product-form");
+  if (new URLSearchParams(window.location.search).get("embed") === "1") {
+    const embeddedView = window.location.hash.slice(1);
+    if (embeddedView === "goods" || embeddedView === "inventory") {
+      document.body.classList.add(embeddedView === "goods" ? "admin-embed-goods" : "admin-embed-inventory");
+    }
+  }
 
   const openDashboard = async () => {
     if (isMainDashboard && new URLSearchParams(window.location.search).get("embed") !== "1") {
