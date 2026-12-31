@@ -233,6 +233,8 @@ async function renderOrders() {
         controls.appendChild(select);
         card.appendChild(controls);
       }
+      const restockSelector = card.querySelector(".order-restock-select");
+      if (restockSelector) top.appendChild(restockSelector);
       const details = document.createElement("div");
       details.className = "order-card-details";
       while (card.children.length > 1) details.appendChild(card.children[1]);
