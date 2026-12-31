@@ -194,7 +194,7 @@ async function renderOrders() {
 
       const stockNote = document.createElement("p");
       stockNote.className = "order-stock-note";
-      const canRestock = order.stock_deducted && !order.stock_restocked_at;
+      const canRestock = order.status === "cancelled" && order.stock_deducted && !order.stock_restocked_at;
       if (order.stock_restocked_at) stockNote.textContent = "Stock returned to inventory";
       else if (order.stock_deducted) stockNote.textContent = "Stock deducted";
       else stockNote.textContent = "Historical order — inventory was not adjusted when it was placed";
