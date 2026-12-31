@@ -72,35 +72,19 @@
         <article class="admin-summary-card"><span>Unavailable</span><strong id="summary-unavailable">0</strong></article>
         <article class="admin-summary-card admin-recent"><span>Recently added</span><div id="summary-recent">Loading...</div></article>
       </div>
-      <div class="owner-overview-actions">
-        <button type="button" class="btn btn-primary" data-owner-view="goods">Add or edit products</button>
-        <button type="button" class="btn btn-outline" data-owner-view="inventory">Update inventory</button>
-        <a class="btn btn-light" href="homepage.html">Edit homepage images</a>
-        <a class="btn btn-light" href="pages.html">Edit store policies</a>
-        <a class="btn btn-light" href="manage.html">Manage orders &amp; reviews</a>
-        <a class="btn btn-light" href="staff.html" id="staff-overview-link">Manage staff</a>
-      </div>
+      
       </div>
 
       <div class="owner-workspace-view" id="owner-view-inventory" hidden>
       <section class="inventory-panel" aria-labelledby="inventory-heading">
         <div class="inventory-heading">
-          <div><p class="eyebrow">STOCK CONTROL</p><h3 id="inventory-heading">Inventory</h3><p>Adjust product and colour/size quantities, then save all changes together.</p></div>
-          <button type="button" class="btn btn-primary" id="save-inventory-btn">Save Inventory</button>
+          <div><p class="eyebrow">STOCK CONTROL</p><h3 id="inventory-heading">Inventory</h3><p>Live stock register. Filter by product type and update quantities by product or size/colour.</p></div>
+          <button type="button" class="btn btn-primary" id="save-inventory-btn">Save stock changes</button>
         </div>
-        <form class="inventory-add-form" id="inventory-add-form">
-          <strong>Add inventory item</strong>
-          <input id="inventory-add-name" required placeholder="Product name" aria-label="Product name">
-          <input id="inventory-add-category" required placeholder="Category" aria-label="Category">
-          <input id="inventory-add-sizes" placeholder="Sizes: S, M, L" aria-label="Sizes">
-          <input id="inventory-add-colours" placeholder="Colours: Black, Blue" aria-label="Colours">
-          <input id="inventory-add-stock" type="number" min="0" step="1" required placeholder="Stock" aria-label="Stock quantity">
-          <label class="inventory-add-available"><input id="inventory-add-available" type="checkbox" checked> Available</label>
-          <button class="btn btn-outline" type="submit">Add to Inventory</button>
-        </form>
+        <div class="inventory-filters"><label for="inventory-category-filter">Product type</label><select id="inventory-category-filter"><option value="">All product types</option></select><label for="inventory-search">Search goods</label><input id="inventory-search" type="search" placeholder="Search product name or option"></div>
         <div class="inventory-table-wrap">
           <table class="inventory-table">
-            <thead><tr><th scope="col">Product</th><th scope="col">Option</th><th scope="col">Stock</th><th scope="col">Status</th></tr></thead>
+            <thead><tr><th scope="col">Product</th><th scope="col">Product type</th><th scope="col">Option</th><th scope="col">Available units</th><th scope="col">Status</th></tr></thead>
             <tbody id="inventory-table-body"></tbody>
           </table>
         </div>
@@ -163,19 +147,6 @@
           </div>
         </form>
 
-        <div class="admin-tools">
-          <h3>Backup</h3>
-          <p>Save a copy of your catalogue, or restore it on another device/browser.</p>
-          <div class="admin-tools-actions">
-            <button type="button" class="btn btn-outline" id="export-btn">Export Full Backup</button>
-            <button type="button" class="btn btn-outline" id="migrate-products-btn">Publish Existing Local Goods</button>
-            <label class="btn btn-outline file-btn">
-              Import Catalogue
-              <input type="file" id="import-input" accept="application/json" hidden>
-            </label>
-          </div>
-          <button type="button" class="btn btn-light" id="logout-btn">Log Out</button>
-        </div>
       </div>
 
       <h3 class="admin-list-heading">Current Goods</h3>
