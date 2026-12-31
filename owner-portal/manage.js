@@ -35,7 +35,9 @@ async function updateOrderDelivery(id, delivery_status, delivery_notes) {
 }
 
 async function addOrderPayment(orderId, amount, method, reference) {
-  const { data: { user } } = await supabaseClient.auth.getUser();
+  if (!Number.isFinite(amount) || amount <= 0) throw new Error("Enter a valid payment amount greater than zero.");
+  const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+  if (authError || !user) throw authError || new Error("Sign in again to record a payment.");
   const { error } = await supabaseClient.from("payments").insert({
     order_id: orderId, amount, method, reference: reference || null,
     status: "pending", recorded_by: user.id
@@ -49,7 +51,13 @@ async function verifyOrderPayment(paymentId, status) {
 }
 
 async function updateOrderStatus(id, status) {
-  const { error } = await supabaseClient.from("orders").update({ status }).eq("id", id);
+  const { data: current, error: readError } = await supabaseClient.from("orders")
+    .select("status,stock_restocked_at").eq("id",id).single();
+  if (readError) throw readError;
+  if (current.status === "cancelled" && current.stock_restocked_at && status !== "cancelled") {
+    throw new Error("This order has already returned its stock. Create a new order instead of reopening it.");
+  }
+  const { error } = await supabaseClient.from("orders").update({ status, updated_at:new Date().toISOString() }).eq("id", id);
   if (error) throw error;
 }
 
@@ -128,6 +136,12 @@ async function renderOrders() {
       paymentHeading.textContent = "Payment · " + (order.payment_status || "unpaid").replaceAll("_", " ");
       paymentBox.appendChild(paymentHeading);
       const orderPayments = paymentsByOrder[order.id] || [];
+      const verifiedTotal = orderPayments.filter(p=>p.status==="verified").reduce((sum,p)=>sum+Number(p.amount||0),0);
+      const outstanding = Math.max(0,Number(order.total||0)-verifiedTotal);
+      const balance = document.createElement("p");
+      balance.className = "order-payment-balance";
+      balance.textContent = "Verified: ₦"+verifiedTotal.toLocaleString("en-NG")+" · Balance: ₦"+outstanding.toLocaleString("en-NG");
+      paymentBox.appendChild(balance);
       orderPayments.forEach(payment => {
         const row = document.createElement("div");
         row.className = "order-payment-row";
@@ -156,7 +170,7 @@ async function renderOrders() {
       if (["owner","manager","orders_staff"].includes(CURRENT_STAFF_PROFILE?.role)) {
         const paymentForm = document.createElement("form");
         paymentForm.className = "order-payment-form";
-        const amount = document.createElement("input"); amount.type = "number"; amount.min = "1"; amount.step = "0.01"; amount.required = true; amount.placeholder = "Amount received (₦)";
+        const amount = document.createElement("input"); amount.type = "number"; amount.min = "0.01"; amount.max = String(Math.max(0.01,outstanding)); amount.step = "0.01"; amount.required = true; amount.placeholder = "Amount received (₦)"; amount.setAttribute("aria-label","Payment amount in naira");
         const method = document.createElement("select");
         [["bank_transfer","Bank transfer"],["cash","Cash"],["other","Other"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;method.appendChild(option);});
         const reference = document.createElement("input"); reference.type = "text"; reference.maxLength = 120; reference.placeholder = "Transfer reference (optional)";
@@ -304,7 +318,7 @@ async function renderReviews() {
       const card = document.createElement("article");
       card.className = "inventory-panel";
       const heading = document.createElement("strong");
-      heading.textContent = `${review.customer_name} - ${review.rating}/5`;
+      heading.textContent = `${review.customer_name} - ${review.rating}/5 · Product: ${review.product_id}`;
       const comment = document.createElement("p");
       comment.textContent = review.comment;
       const approve = document.createElement("button");
