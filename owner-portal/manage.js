@@ -233,6 +233,25 @@ async function renderOrders() {
         controls.appendChild(select);
         card.appendChild(controls);
       }
+      const details = document.createElement("div");
+      details.className = "order-card-details";
+      while (card.children.length > 1) details.appendChild(card.children[1]);
+      card.appendChild(details);
+      top.classList.add("order-card-toggle");
+      top.setAttribute("role", "button");
+      top.setAttribute("tabindex", "0");
+      top.setAttribute("aria-expanded", "false");
+      const toggleDetails = () => {
+        const expanded = card.classList.toggle("expanded");
+        top.setAttribute("aria-expanded", String(expanded));
+      };
+      top.addEventListener("click", toggleDetails);
+      top.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggleDetails(); }
+      });
+      details.querySelectorAll(".order-restock-select input").forEach(input => {
+        input.addEventListener("click", event => event.stopPropagation());
+      });
       container.appendChild(card);
     });
     updateRestockButton();
