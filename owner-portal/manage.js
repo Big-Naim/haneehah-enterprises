@@ -226,15 +226,18 @@ async function renderOrders() {
         });
         select.addEventListener("change", async () => {
           select.disabled = true;
-          try { await updateOrderStatus(order.id, select.value); }
-          catch (error) { status.textContent = "Could not update order: " + error.message; }
-          finally { select.disabled = false; }
+          const previousStatus = order.status;
+          try {
+            await updateOrderStatus(order.id, select.value);
+            await renderOrders();
+          } catch (error) {
+            status.textContent = "Could not update order: " + error.message;
+            select.value = previousStatus;
+          } finally { select.disabled = false; }
         });
         controls.appendChild(select);
         card.appendChild(controls);
       }
-      const restockSelector = card.querySelector(".order-restock-select");
-      if (restockSelector) top.appendChild(restockSelector);
       const details = document.createElement("div");
       details.className = "order-card-details";
       while (card.children.length > 1) details.appendChild(card.children[1]);
@@ -250,6 +253,9 @@ async function renderOrders() {
       top.addEventListener("click", toggleDetails);
       top.addEventListener("keydown", event => {
         if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggleDetails(); }
+      });
+      details.querySelectorAll(".order-restock-select").forEach(label => {
+        label.addEventListener("click", event => event.stopPropagation());
       });
       details.querySelectorAll(".order-restock-select input").forEach(input => {
         input.addEventListener("click", event => event.stopPropagation());
