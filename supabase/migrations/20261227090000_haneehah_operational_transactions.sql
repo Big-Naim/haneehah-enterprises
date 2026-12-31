@@ -127,7 +127,9 @@ language plpgsql security definer set search_path=''
 as $$
 begin
   insert into public.admin_notifications(recipient_id,event_type,title,message,entity_type,entity_id)
-  values(null,p_event,p_title,p_message,p_entity,p_entity_id);
+  select sp.user_id,p_event,p_title,p_message,p_entity,p_entity_id
+  from public.staff_profiles sp
+  where sp.is_active = true;
 end;
 $$;
 
