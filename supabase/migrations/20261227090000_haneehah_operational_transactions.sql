@@ -91,7 +91,7 @@ begin
     insert into public.inventory_movements(
       product_id,movement_type,quantity_change,reason,actor_id
     ) values (
-      v_line.product_id,'purchase_received',v_qty,
+      v_line.product_id,'restock',v_qty,
       'Received against ' || v_po.po_number,auth.uid()
     );
     v_received := v_received + v_qty;
