@@ -500,7 +500,35 @@ async function renderHomepageImageEditor() {
   try { images = await loadHomeImages(); } catch (error) { showToast(error.message); return; }
   grid.innerHTML = "";
 
+  const editorGroups = {
+    hero: ["hero"],
+    collections: ["collection-abayas","collection-hijabs","collection-jalabiyas","collection-prayer","collection-qurans","collection-gifts"],
+    moments: ["moment-her","moment-him","moment-home"],
+    story: ["story"],
+    instagram: ["instagram-1","instagram-2","instagram-3","instagram-4","instagram-5"]
+  };
+  const groupTitles = {
+    hero: ["01 · Hero banner","The first impression of your storefront."],
+    collections: ["02 · Featured collections","Keep the six Haneehah shopping categories visually consistent."],
+    moments: ["03 · Made for every moment","Lifestyle imagery for her, him and the home."],
+    story: ["04 · Brand story","The image that introduces the Haneehah story."],
+    instagram: ["05 · Social gallery","The visual strip that connects the store to Instagram."]
+  };
+  const groupFor = key => Object.keys(editorGroups).find(group => editorGroups[group].includes(key));
+  let renderedGroup = "";
   Object.entries(HOMEPAGE_IMAGE_LABELS).forEach(([key, label]) => {
+    const group = groupFor(key);
+    if (group !== renderedGroup) {
+      renderedGroup = group;
+      const heading = document.createElement("div");
+      heading.className = "homepage-image-group-heading";
+      const title = document.createElement("strong");
+      title.textContent = groupTitles[group][0];
+      const description = document.createElement("span");
+      description.textContent = groupTitles[group][1];
+      heading.append(title, description);
+      grid.appendChild(heading);
+    }
     const card = document.createElement("div");
     card.className = "homepage-image-card";
 
@@ -783,6 +811,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const isMainDashboard = !!document.getElementById("product-form");
 
   const openDashboard = async () => {
+    if (isMainDashboard && new URLSearchParams(window.location.search).get("embed") !== "1") {
+      window.location.replace("workspace.html");
+      return;
+    }
     loginScreen.hidden = true;
     dashboard.hidden = false;
     await initDashboard();

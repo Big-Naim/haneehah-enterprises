@@ -791,3 +791,6 @@ footer .logo { color: white; }
 .order-payment-form,.order-delivery-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .order-payment-form input,.order-payment-form select,.order-delivery-form input,.order-delivery-form select{min-width:130px;flex:1;padding:10px;border:1px solid #d8ddd6;border-radius:7px;font:inherit;background:#fff}
 .order-payment-form button,.order-delivery-form button{white-space:nowrap}
+
+/* Shopify-inspired homepage theme editor, retaining Haneehah's original brand system. */
+.theme-editor-note{display:grid;gap:5px;margin:18px 0 28px;padding:16px 18px;border:1px solid rgba(6,61,43,.14);border-radius:14px;background:#f8f3e7;color:#063d2b}.theme-editor-note span{font-size:13px;color:#667169}.homepage-image-group-heading{grid-column:1/-1;display:grid;gap:3px;padding:22px 0 4px;border-bottom:1px solid rgba(6,61,43,.12);color:#063d2b}.homepage-image-group-heading span{font-size:13px;color:#667169;font-weight:400}.homepage-image-card{min-width:0}.homepage-image-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#f8f3e7}.homepage-image-card .image-upload-label{display:inline-flex;margin-top:10px;cursor:pointer}.homepage-image-card input[type=file]{max-width:100%;font-size:12px}
