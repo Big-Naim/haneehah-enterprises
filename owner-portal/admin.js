@@ -171,6 +171,10 @@ function inventoryRows(products) {
 }
 
 function renderInventoryTable(products = null) {
+  const categoryFilter = document.getElementById("inventory-category-filter");
+  const searchField = document.getElementById("inventory-search");
+  const selectedCategory = categoryFilter?.value || "";
+  const searchTerm = (searchField?.value || "").trim().toLowerCase();
   const body = document.getElementById("inventory-table-body");
   const empty = document.getElementById("inventory-empty");
   if (!body || !empty) return;
@@ -180,13 +184,21 @@ function renderInventoryTable(products = null) {
     return;
   }
   empty.hidden = true;
-  inventoryRows(products).forEach(({ product, combination }) => {
+  const visibleRows = inventoryRows(products).filter(({ product, combination }) => {
+    const categoryMatches = !selectedCategory || product.category === selectedCategory;
+    const searchMatches = !searchTerm || `${product.name} ${product.category} ${combination?.label || "General stock"}`.toLowerCase().includes(searchTerm);
+    return categoryMatches && searchMatches;
+  });
+  if (!visibleRows.length) { empty.hidden = false; empty.textContent = "No goods match this filter."; return; }
+  visibleRows.forEach(({ product, combination }) => {
     const row = document.createElement("tr");
     row.dataset.productId = product.id;
     if (combination) row.dataset.variantLabel = combination.label;
 
     const productCell = document.createElement("td");
     productCell.textContent = product.name;
+    const categoryCell = document.createElement("td");
+    categoryCell.textContent = product.category || "Uncategorised";
     const optionCell = document.createElement("td");
     optionCell.textContent = combination ? combination.label : "General stock";
     const stockCell = document.createElement("td");
@@ -209,7 +221,7 @@ function renderInventoryTable(products = null) {
     };
     input.addEventListener("input", setStatus);
     setStatus();
-    row.append(productCell, optionCell, stockCell, statusCell);
+    row.append(productCell, categoryCell, optionCell, stockCell, statusCell);
     body.appendChild(row);
   });
 }
@@ -296,7 +308,7 @@ async function saveInventory() {
     showToast("Could not save inventory: " + error.message);
   } finally {
     button.disabled = false;
-    button.textContent = "Save Inventory";
+    button.textContent = "Save stock changes";
   }
 }
 
@@ -341,6 +353,7 @@ async function addInventoryProduct(event) {
 
 async function renderCategoryOptions() {
   const list = document.getElementById("category-options");
+  const inventoryFilter = document.getElementById("inventory-category-filter");
   if (!list) return;
   let products;
   try { products = await loadProducts(); } catch (error) { showToast(error.message); return; }
@@ -351,6 +364,17 @@ async function renderCategoryOptions() {
     opt.value = cat;
     list.appendChild(opt);
   });
+  if (inventoryFilter) {
+    const current = inventoryFilter.value;
+    inventoryFilter.innerHTML = '<option value="">All product types</option>';
+    categories.forEach(cat => {
+      const option = document.createElement("option");
+      option.value = cat;
+      option.textContent = cat;
+      inventoryFilter.appendChild(option);
+    });
+    inventoryFilter.value = categories.includes(current) ? current : "";
+  }
 }
 
 async function renderAdminList() {
@@ -633,7 +657,10 @@ async function initDashboard() {
   await renderHomepageImageEditor();
 
   if (isProductDashboard) document.getElementById("save-inventory-btn")?.addEventListener("click", saveInventory);
-  if (isProductDashboard) document.getElementById("inventory-add-form")?.addEventListener("submit", addInventoryProduct);
+  if (isProductDashboard) {
+    document.getElementById("inventory-category-filter")?.addEventListener("change", () => renderInventoryTable(getProducts()));
+    document.getElementById("inventory-search")?.addEventListener("input", () => renderInventoryTable(getProducts()));
+  }
 
   const imageField = document.getElementById("field-image");
   if (isProductDashboard) {
